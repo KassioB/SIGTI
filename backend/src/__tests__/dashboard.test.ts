@@ -19,6 +19,14 @@ vi.mock('../lib/prisma.js', () => ({
   default: mockPrisma,
 }));
 
+vi.mock('../middlewares/authMiddleware.js', () => ({
+  authMiddleware: (req: any, res: any, next: any) => {
+    req.user = { id: 'admin-id', username: 'admin', nome: 'Admin', setor: 'ADMIN', ativo: true };
+    next();
+  },
+  authorize: () => (req: any, res: any, next: any) => next(),
+}));
+
 let app: any;
 
 beforeAll(async () => {

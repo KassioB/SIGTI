@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import bcrypt from 'bcrypt';
 import prisma from '../lib/prisma.js';
 import { logger } from '../lib/logger.js';
 
@@ -69,7 +70,7 @@ export const listUsers = async (req: Request, res: Response) => {
 export const updateUser = async (req: Request, res: Response) => {
   try {
     const id = req.params.id as string;
-    const { nome, email, departamento, cargo, setor, ativo } = req.body;
+    const { nome, email, departamento, cargo, setor, ativo, password } = req.body;
 
     // Verifica se o usuário existe
     const existingUser = await prisma.user.findUnique({
@@ -80,17 +81,25 @@ export const updateUser = async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Usuário não encontrado' });
     }
 
+    // Prepara os dados para atualização
+    const dataToUpdate: any = {
+      nome,
+      email,
+      departamento,
+      cargo,
+      setor,
+      ativo,
+    };
+
+    // Se uma nova senha foi enviada, hasheia e atualiza
+    if (password && password.trim() !== '') {
+      dataToUpdate.password = await bcrypt.hash(password, 10);
+    }
+
     // Atualiza o usuário
     const updatedUser = await prisma.user.update({
       where: { id },
-      data: {
-        nome,
-        email,
-        departamento,
-        cargo,
-        setor,
-        ativo,
-      },
+      data: dataToUpdate,
       select: {
         id: true,
         username: true,

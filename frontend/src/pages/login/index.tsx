@@ -62,69 +62,173 @@ export default function Login() {
 
   return (
     <div className="w-full h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Background Layers */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100" />
-      
-      {/* Decorative Elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-80 h-80 bg-gradient-to-br from-blue-200/40 to-transparent rounded-full blur-3xl" />
-        <div className="absolute top-1/2 -right-20 w-60 h-60 bg-gradient-to-bl from-indigo-200/30 to-transparent rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 left-1/3 w-72 h-72 bg-gradient-to-tr from-blue-100/40 to-transparent rounded-full blur-3xl" />
-      </div>
-      
-      {/* Grid Pattern */}
-      <div 
-        className="absolute inset-0 opacity-[0.03]"
+      {/* Base gradient background */}
+      <div className="absolute inset-0" style={{
+        background: 'linear-gradient(135deg, #c8dff0 0%, #dceef8 20%, #eaf4fb 40%, #f4f9fd 60%, #e8f0f8 80%, #c5d8ec 100%)'
+      }} />
+
+      {/* LEFT circuit panel — anchored to left edge, scales with viewport height */}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 260 600"
+        preserveAspectRatio="xMinYMid meet"
         style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231e3988' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          height: '100%',
+          width: 'auto',
+          maxWidth: '28%',
+          opacity: 0.22,
+          pointerEvents: 'none',
         }}
-      />
+      >
+        <g stroke="#13b5c7" strokeWidth="1.8" fill="none">
+          <polyline points="0,60  55,60  55,100 120,100" />
+          <polyline points="0,100 35,100 35,140  90,140" />
+          <polyline points="0,140 70,140 70,180 150,180" />
+          <polyline points="0,180 45,180 45,220 115,220" />
+          <polyline points="0,220 60,220 60,260 130,260" />
+          <polyline points="0,260 80,260 80,300 160,300" />
+          <polyline points="0,300 50,300 50,340 120,340" />
+          <polyline points="0,340 90,340 90,380 170,380" />
+          <polyline points="0,380 65,380 65,420 145,420" />
+          <polyline points="0,420 40,420 40,460 110,460" />
+          <polyline points="0,460 75,460 75,500 155,500" />
+          <polyline points="0,500 55,500 55,540 125,540" />
+          {/* Branch lines going up/right */}
+          <polyline points="55,60  55,30  115,30  115,0" />
+          <polyline points="35,100 35,70  100,70  100,40" />
+          <polyline points="70,140 70,110 140,110 140,80" />
+          <polyline points="45,180 45,155 115,155 115,130" />
+          <polyline points="60,220 60,195 130,195" />
+          <polyline points="80,260 80,235 150,235" />
+          {/* Horizontal terminator stubs */}
+          <line x1="120" y1="100" x2="180" y2="100" />
+          <line x1="90" y1="140" x2="155" y2="140" />
+          <line x1="150" y1="180" x2="210" y2="180" />
+          <line x1="115" y1="220" x2="175" y2="220" />
+          <line x1="130" y1="260" x2="200" y2="260" />
+          <line x1="160" y1="300" x2="220" y2="300" />
+          <line x1="170" y1="380" x2="230" y2="380" />
+        </g>
+        <g fill="#004d91">
+          {[
+            [55, 60], [120, 100], [35, 100], [90, 140], [70, 140], [150, 180], [45, 180],
+            [115, 220], [60, 220], [130, 260], [80, 260], [160, 300], [50, 300], [120, 340],
+            [90, 340], [170, 380], [65, 380], [145, 420], [40, 420], [110, 460], [75, 460],
+            [155, 500], [55, 500], [125, 540],
+            [115, 30], [35, 70], [100, 70], [100, 40], [140, 110], [140, 80], [115, 155], [115, 130],
+            [130, 195], [150, 235], [180, 100], [155, 140], [210, 180], [175, 220], [200, 260],
+            [220, 300], [230, 380],
+          ].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r="3.5" />
+          ))}
+        </g>
+      </svg>
+
+      {/* RIGHT circuit panel — mirrored, anchored to right edge */}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 260 600"
+        preserveAspectRatio="xMaxYMid meet"
+        style={{
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          height: '100%',
+          width: 'auto',
+          maxWidth: '28%',
+          opacity: 0.22,
+          pointerEvents: 'none',
+          transform: 'scaleX(-1)',
+        }}
+      >
+        <g stroke="#13b5c7" strokeWidth="1.8" fill="none">
+          <polyline points="0,60  55,60  55,100 120,100" />
+          <polyline points="0,100 35,100 35,140  90,140" />
+          <polyline points="0,140 70,140 70,180 150,180" />
+          <polyline points="0,180 45,180 45,220 115,220" />
+          <polyline points="0,220 60,220 60,260 130,260" />
+          <polyline points="0,260 80,260 80,300 160,300" />
+          <polyline points="0,300 50,300 50,340 120,340" />
+          <polyline points="0,340 90,340 90,380 170,380" />
+          <polyline points="0,380 65,380 65,420 145,420" />
+          <polyline points="0,420 40,420 40,460 110,460" />
+          <polyline points="0,460 75,460 75,500 155,500" />
+          <polyline points="0,500 55,500 55,540 125,540" />
+          <polyline points="55,60  55,30  115,30  115,0" />
+          <polyline points="35,100 35,70  100,70  100,40" />
+          <polyline points="70,140 70,110 140,110 140,80" />
+          <polyline points="45,180 45,155 115,155 115,130" />
+          <polyline points="60,220 60,195 130,195" />
+          <polyline points="80,260 80,235 150,235" />
+          <line x1="120" y1="100" x2="180" y2="100" />
+          <line x1="90" y1="140" x2="155" y2="140" />
+          <line x1="150" y1="180" x2="210" y2="180" />
+          <line x1="115" y1="220" x2="175" y2="220" />
+          <line x1="130" y1="260" x2="200" y2="260" />
+          <line x1="160" y1="300" x2="220" y2="300" />
+          <line x1="170" y1="380" x2="230" y2="380" />
+        </g>
+        <g fill="#004d91">
+          {[
+            [55, 60], [120, 100], [35, 100], [90, 140], [70, 140], [150, 180], [45, 180],
+            [115, 220], [60, 220], [130, 260], [80, 260], [160, 300], [50, 300], [120, 340],
+            [90, 340], [170, 380], [65, 380], [145, 420], [40, 420], [110, 460], [75, 460],
+            [155, 500], [55, 500], [125, 540],
+            [115, 30], [35, 70], [100, 70], [100, 40], [140, 110], [140, 80], [115, 155], [115, 130],
+            [130, 195], [150, 235], [180, 100], [155, 140], [210, 180], [175, 220], [200, 260],
+            [220, 300], [230, 380],
+          ].map(([cx, cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r="3.5" />
+          ))}
+        </g>
+      </svg>
+
+
 
       {/* Login Card */}
-      <div 
-        className={`relative z-10 w-full max-w-md mx-4 transition-all duration-700 ease-out ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}
+      <div
+        className={`relative z-10 w-full max-w-md mx-4 transition-all duration-700 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
       >
-        <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.08),0_2px_8px_rgb(0,0,0,0.04)] border border-white/50 p-8 sm:p-10">
+        <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-[0_20px_50px_rgba(0,76,153,0.3),0_4px_20px_rgba(0,76,153,0.1)] border-1 border-slate-200 p-8 sm:p-10">
+
           {/* Logo Section */}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1e3988] to-[#2563eb] shadow-lg shadow-blue-500/25 mb-4">
-              <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
+          <div className="text-center mb-8">
+            <div className="mb-4 flex justify-center">
+              <img
+                src="/martinspintobranco.png"
+                alt="Laboratório Martins Pinto"
+                className="h-16 w-auto object-contain hover:scale-[1.02] transition-transform duration-300"
+              />
             </div>
-            <h1 
-              className="text-3xl sm:text-4xl font-bold text-[#1e3988] tracking-tight"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              SIGTI
-            </h1>
-            <p className="text-sm text-slate-500 mt-2 font-medium">
+            <p className="text-sm text-slate-500 font-semibold mt-1">
               Sistema de Gestão de Chamados de TI
             </p>
           </div>
 
-          <form onSubmit={handleSubmitLogin(handleLogin)} className="space-y-6">
+          <form onSubmit={handleSubmitLogin(handleLogin)} className="space-y-5">
             {/* Username Field */}
-            <div className="space-y-2">
-              <label 
-                className="text-sm font-semibold text-slate-700"
+            <div className="space-y-1.5">
+              <label
+                className="text-xs font-bold text-slate-600 uppercase tracking-wider"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 Usuário
               </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FiUser className="w-5 h-5 text-slate-400 group-focus-within:text-[#1e3988] transition-colors" />
+                  <FiUser className="w-5 h-5 text-slate-400 group-focus-within:text-[#004c99] transition-colors" />
                 </div>
                 <input
                   type="text"
                   placeholder="Digite seu usuário"
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#1e3988] focus:ring-4 focus:ring-[#1e3988]/10 transition-all duration-200"
+                  className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004c99] focus:ring-4 focus:ring-[#00afcc]/5 transition-all duration-200"
                   {...registerLogin("login", { required: true })}
                 />
-                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#1e3988] to-[#2563eb] opacity-0 group-focus-within:opacity-100 transition-opacity rounded-b-xl" />
+                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#004c99] to-[#00afcc] opacity-0 group-focus-within:opacity-100 transition-opacity rounded-b-xl" />
               </div>
               {errorsLogin.login && (
                 <p className="text-xs text-rose-500 font-medium flex items-center gap-1">
@@ -137,21 +241,21 @@ export default function Login() {
             </div>
 
             {/* Password Field */}
-            <div className="space-y-2">
-              <label 
-                className="text-sm font-semibold text-slate-700"
+            <div className="space-y-1.5">
+              <label
+                className="text-xs font-bold text-slate-600 uppercase tracking-wider"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 Senha
               </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FiLock className="w-5 h-5 text-slate-400 group-focus-within:text-[#1e3988] transition-colors" />
+                  <FiLock className="w-5 h-5 text-slate-400 group-focus-within:text-[#004c99] transition-colors" />
                 </div>
                 <input
                   type={mostrarSenha ? "text" : "password"}
                   placeholder="Digite sua senha"
-                  className="w-full pl-12 pr-14 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#1e3988] focus:ring-4 focus:ring-[#1e3988]/10 transition-all duration-200"
+                  className="w-full pl-12 pr-14 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004c99] focus:ring-4 focus:ring-[#00afcc]/5 transition-all duration-200"
                   {...registerLogin("senha", { required: true })}
                 />
                 <button
@@ -181,7 +285,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full relative overflow-hidden group bg-gradient-to-r from-[#1e3988] to-[#2563eb] text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+              className="w-full relative overflow-hidden group bg-gradient-to-r from-[#13B5C7] to-[#004D91] text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-[#13B5C7]/25 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               <span className={`relative z-10 flex items-center justify-center gap-2 ${submitting ? 'opacity-0' : 'opacity-100'} transition-opacity`}>
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -197,14 +301,14 @@ export default function Login() {
                   </svg>
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#2563eb] to-[#1e40af] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#004D91] to-[#13B5C7] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </button>
           </form>
 
           {/* Footer */}
-          <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+          <div className="mt-8 pt-5 border-t border-slate-100 text-center">
             <p className="text-xs text-slate-400">
-              © 2026 SIGTI - Sistema de Gestão de TI
+              © 2026 SIGTI - Laboratório Martins Pinto
             </p>
           </div>
         </div>

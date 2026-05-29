@@ -9,9 +9,9 @@ interface ActiveChartsProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  'Para Fazer': '#f59e0b',
-  'Em Andamento': '#3b82f6',
-  'Aguardando Cliente': '#ef4444',
+  'Para Fazer': '#2563eb',
+  'Em Andamento': '#f59e0b',
+  'Aguardando Cliente': '#8b5cf6',
 };
 
 function PieChart({ data, colors }: { data: ChartData[]; colors: Record<string, string> }) {

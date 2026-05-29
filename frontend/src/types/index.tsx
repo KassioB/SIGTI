@@ -70,6 +70,7 @@ export type UserT = {
   setor: 'ADMIN' | 'GESTAO'
   ativo: boolean
   createdAt: string
+  password?: string
 }
 
 type Column = {

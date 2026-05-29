@@ -20,6 +20,7 @@ interface UserFormData {
   cargo: string
   setor: 'ADMIN' | 'GESTAO'
   ativo: boolean
+  password?: string
 }
 
 const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
@@ -40,6 +41,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
         cargo: user.cargo || '',
         setor: user.setor,
         ativo: user.ativo,
+        password: '',
       })
     }
   }, [user, reset])
@@ -161,6 +163,23 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
                 <option value="ADMIN">ADMIN</option>
                 <option value="GESTAO">GESTAO</option>
               </select>
+            </div>
+
+            <div className="col-span-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+                Nova Senha (deixe em branco para manter a atual)
+              </label>
+              <input
+                {...register("password", {
+                  minLength: { value: 8, message: "A senha deve ter pelo menos 8 caracteres" }
+                })}
+                type="password"
+                className="w-full p-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                placeholder="••••••••"
+              />
+              {errors.password && (
+                <span className="text-xs text-red-500 mt-1 block">{errors.password.message}</span>
+              )}
             </div>
 
             <div className="flex items-center gap-2 pt-6">

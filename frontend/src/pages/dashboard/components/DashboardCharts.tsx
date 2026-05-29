@@ -7,9 +7,9 @@ interface DashboardChartsProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  'Para Fazer': '#f59e0b',
-  'Em Andamento': '#3b82f6',
-  'Aguardando Cliente': '#ef4444',
+  'Para Fazer': '#2563eb',
+  'Em Andamento': '#f59e0b',
+  'Aguardando Cliente': '#8b5cf6',
   'Finalizados': '#22c55e',
 };
 
@@ -114,40 +114,58 @@ export function DashboardCharts({ charts, evolution, isLoading }: DashboardChart
       )}
 
       {evolution && evolution.length > 0 && (
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Evolução (Últimos 7 dias)</h3>
-          <div className="space-y-4">
-            {evolution.map((day) => (
-              <div key={day.date} className="flex items-center gap-4">
-                <span className="text-xs text-gray-500 w-10">{day.date}</span>
-                <div className="flex-1 flex gap-2">
-                  <div className="flex-1 h-6 bg-blue-100 rounded overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500 rounded transition-all duration-300"
-                      style={{ width: `${(day.created / maxEvolution) * 100}%` }}
-                    />
-                  </div>
-                  <span className="text-xs text-blue-600 w-6">{day.created}</span>
-                </div>
-                <div className="flex-1 flex gap-2">
-                  <div className="flex-1 h-6 bg-green-100 rounded overflow-hidden">
-                    <div
-                      className="h-full bg-green-500 rounded transition-all duration-300"
-                      style={{ width: `${(day.closed / maxEvolution) * 100}%` }}
-                    />
-                  </div>
-                  <span className="text-xs text-green-600 w-6">{day.closed}</span>
-                </div>
-              </div>
-            ))}
-            <div className="flex gap-4 text-xs text-gray-500 pt-2">
-              <span className="flex items-center gap-1">
-                <div className="w-3 h-3 bg-blue-500 rounded" /> Abertos
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 col-span-1 lg:col-span-2">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-gray-800">Evolução (Últimos 7 dias)</h3>
+            <div className="flex gap-4 text-xs text-gray-500">
+              <span className="flex items-center gap-1.5">
+                <div className="w-3 h-3 bg-blue-500 rounded-sm" /> Abertos
               </span>
-              <span className="flex items-center gap-1">
-                <div className="w-3 h-3 bg-green-500 rounded" /> Fechados
+              <span className="flex items-center gap-1.5">
+                <div className="w-3 h-3 bg-green-500 rounded-sm" /> Fechados
               </span>
             </div>
+          </div>
+          
+          <div className="flex items-end justify-between gap-4 h-48 pt-6 pb-2 px-4 border-b border-slate-100">
+            {evolution.map((day) => {
+              const createdPct = maxEvolution > 0 ? (day.created / maxEvolution) * 100 : 0;
+              const closedPct = maxEvolution > 0 ? (day.closed / maxEvolution) * 100 : 0;
+              
+              return (
+                <div key={day.date} className="flex-1 flex flex-col items-center h-full group relative">
+                  {/* Bars Container */}
+                  <div className="flex-1 w-full flex items-end justify-center gap-2">
+                    {/* Created Bar */}
+                    <div className="w-4 bg-blue-50/50 hover:bg-blue-100/50 rounded-t transition-colors relative h-full flex items-end justify-center">
+                      <div
+                        className="w-full bg-gradient-to-t from-blue-500 to-blue-600 rounded-t shadow-sm transition-all duration-500 ease-out group-hover:from-blue-400 group-hover:to-blue-500"
+                        style={{ height: `${createdPct}%` }}
+                      />
+                      <span className="absolute -top-6 text-[10px] font-bold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        {day.created}
+                      </span>
+                    </div>
+
+                    {/* Closed Bar */}
+                    <div className="w-4 bg-green-50/50 hover:bg-green-100/50 rounded-t transition-colors relative h-full flex items-end justify-center">
+                      <div
+                        className="w-full bg-gradient-to-t from-green-500 to-green-600 rounded-t shadow-sm transition-all duration-500 ease-out group-hover:from-green-400 group-hover:to-green-500"
+                        style={{ height: `${closedPct}%` }}
+                      />
+                      <span className="absolute -top-6 text-[10px] font-bold text-green-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        {day.closed}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  {/* Date Label */}
+                  <span className="text-xs text-gray-500 font-semibold mt-3 whitespace-nowrap">
+                    {day.date}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

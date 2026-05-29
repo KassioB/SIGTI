@@ -8,9 +8,9 @@ interface Props {
 
 function StatusBar({ status, avgHours, count, max }: { status: string; avgHours: number; count: number; max: number }) {
   const barColor =
-    status === 'Para Fazer' ? 'bg-amber-500' :
-    status === 'Em Andamento' ? 'bg-blue-500' :
-    'bg-purple-500';
+    status === 'Para Fazer' ? 'bg-blue-600' :
+    status === 'Em Andamento' ? 'bg-amber-500' :
+    'bg-purple-600';
 
   return (
     <div className="group">

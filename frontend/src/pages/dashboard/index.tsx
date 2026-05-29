@@ -22,7 +22,6 @@ import { AverageResolutionTimeCard } from './components/AverageResolutionTimeCar
 import { SLAComplianceIndicator } from './components/SLAComplianceIndicator';
 import { TechnicianDistributionChart } from './components/TechnicianDistributionChart';
 import { CreationVsResolutionCard } from './components/CreationVsResolutionCard';
-import { OperationalEfficiencyCard } from './components/OperationalEfficiencyCard';
 import { AvgFirstResponseTimeCard } from './components/AvgFirstResponseTimeCard';
 import { OverdueTicketsCard } from './components/OverdueTicketsCard';
 import { AvgTimeByStatusChart } from './components/AvgTimeByStatusChart';
@@ -95,8 +94,8 @@ const Dashboard = () => {
   });
 
   const { data: evolution, isLoading: evolutionLoading } = useQuery({
-    queryKey: ['dashboard-evolution', queryParams],
-    queryFn: () => dashboardService.getEvolution(queryParams).then(res => res.data),
+    queryKey: ['dashboard-evolution'],
+    queryFn: () => dashboardService.getEvolution({ days: '7' }).then(res => res.data),
     refetchInterval: 10000,
   });
 
@@ -117,9 +116,8 @@ const Dashboard = () => {
         return (
           <div className="space-y-8">
             <KpiCards data={kpis || null} isLoading={kpisLoading} />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6">
               <CreationVsResolutionCard isLoading={kpisLoading} queryParams={queryParams} />
-              <OperationalEfficiencyCard isLoading={kpisLoading} queryParams={queryParams} />
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <AverageResolutionTimeCard isLoading={kpisLoading} queryParams={queryParams} />
@@ -233,9 +231,8 @@ const Dashboard = () => {
               <TechnicianDistributionChart isLoading={kpisLoading} queryParams={queryParams} />
               <AverageResolutionTimeCard isLoading={kpisLoading} queryParams={queryParams} />
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6">
               <OverdueTicketsCard isLoading={kpisLoading} queryParams={queryParams} />
-              <OperationalEfficiencyCard isLoading={kpisLoading} queryParams={queryParams} />
             </div>
             <DashboardCharts
               charts={charts || null}
