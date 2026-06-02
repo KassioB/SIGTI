@@ -3,7 +3,9 @@ export function parseDateStart(dateStr: string): Date {
   const year = Number(parts[0]);
   const month = Number(parts[1]);
   const day = Number(parts[2]);
-  return new Date(year, month - 1, day, 0, 0, 0, 0);
+  const d = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  d.setUTCHours(d.getUTCHours() - 12);
+  return d;
 }
 
 export function parseDateEnd(dateStr: string): Date {
@@ -11,7 +13,9 @@ export function parseDateEnd(dateStr: string): Date {
   const year = Number(parts[0]);
   const month = Number(parts[1]);
   const day = Number(parts[2]);
-  return new Date(year, month - 1, day, 23, 59, 59, 999);
+  const d = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
+  d.setUTCHours(d.getUTCHours() + 12);
+  return d;
 }
 
 export function getDateRangeFromParams(query: Record<string, any>) {

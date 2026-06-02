@@ -9,12 +9,12 @@ interface TechnicianDistributionChartProps {
 }
 
 const COLORS = [
-  'from-indigo-500 to-indigo-600',
-  'from-blue-500 to-blue-600',
-  'from-cyan-500 to-cyan-600',
-  'from-emerald-500 to-emerald-600',
-  'from-amber-500 to-amber-600',
-  'from-rose-500 to-rose-600',
+  'bg-[#004995]',
+  'bg-blue-500',
+  'bg-cyan-500',
+  'bg-emerald-500',
+  'bg-amber-500',
+  'bg-rose-500',
 ];
 
 export function TechnicianDistributionChart({ isLoading = false, queryParams = {} }: TechnicianDistributionChartProps) {
@@ -63,7 +63,7 @@ export function TechnicianDistributionChart({ isLoading = false, queryParams = {
     return (
       <div className="bg-white rounded-2xl p-6 border border-slate-100">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-violet-600">
+          <div className="p-2.5 rounded-xl bg-violet-600">
             <HiOutlineUserGroup className="w-5 h-5 text-white" />
           </div>
           <h3 className="text-lg font-semibold text-slate-800">Distribuição por Solicitante</h3>
@@ -78,10 +78,9 @@ export function TechnicianDistributionChart({ isLoading = false, queryParams = {
 
   return (
     <div className="group relative bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-lg hover:border-slate-200 transition-all duration-300">
-      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-violet-50 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity" />
       
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-violet-600 shadow-lg shadow-violet-200">
+        <div className="p-2.5 rounded-xl bg-violet-600 shadow-lg shadow-violet-200">
           <HiOutlineUserGroup className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -103,7 +102,7 @@ export function TechnicianDistributionChart({ isLoading = false, queryParams = {
               </div>
               <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
                 <div 
-                  className={`h-full bg-gradient-to-r ${COLORS[colorIdx]} rounded-full transition-all duration-700 ease-out group-hover/item:shadow-md`}
+                  className={`h-full ${COLORS[colorIdx]} rounded-full transition-all duration-700 ease-out group-hover/item:shadow-md`}
                   style={{ width: `${percentage}%` }}
                 />
               </div>

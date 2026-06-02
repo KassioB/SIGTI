@@ -7,9 +7,9 @@ interface DashboardChartsProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  'Para Fazer': '#2563eb',
-  'Em Andamento': '#f59e0b',
-  'Aguardando Cliente': '#8b5cf6',
+  'Para Fazer': '#eab308',
+  'Em Andamento': '#004995',
+  'Aguardando Cliente': '#10b981',
   'Finalizados': '#22c55e',
 };
 
@@ -48,18 +48,29 @@ function SimpleBarChart({ data, color }: { data: { name: string; value: number }
   const maxValue = Math.max(...data.map(d => d.value), 1);
   return (
     <div className="space-y-3">
-      {data.map((item) => (
-        <div key={item.name} className="flex items-center gap-3">
-          <span className="text-xs text-gray-600 w-20 truncate">{item.name}</span>
-          <div className="flex-1 h-6 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${(item.value / maxValue) * 100}%`, backgroundColor: color }}
-            />
+      {data.map((item) => {
+        const lowercaseName = item.name.toLowerCase();
+        let barColor = color;
+        if (lowercaseName.includes('alta') || lowercaseName.includes('crít') || lowercaseName.includes('crit')) {
+          barColor = '#ef4444';
+        } else if (lowercaseName.includes('méd') || lowercaseName.includes('med')) {
+          barColor = '#f97316';
+        } else if (lowercaseName.includes('baix')) {
+          barColor = '#eab308';
+        }
+        return (
+          <div key={item.name} className="flex items-center gap-3">
+            <span className="text-xs text-gray-600 w-20 truncate">{item.name}</span>
+            <div className="flex-1 h-6 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${(item.value / maxValue) * 100}%`, backgroundColor: barColor }}
+              />
+            </div>
+            <span className="text-xs text-gray-500 w-8 text-right">{item.value}</span>
           </div>
-          <span className="text-xs text-gray-500 w-8 text-right">{item.value}</span>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -96,13 +107,13 @@ export function DashboardCharts({ charts, evolution, isLoading }: DashboardChart
 
       <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Chamados por Prioridade</h3>
-        <SimpleBarChart data={charts.priority} color="#6366f1" />
+        <SimpleBarChart data={charts.priority} color="#004995" />
       </div>
 
       {charts.category.length > 0 && (
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Chamados por Categoria</h3>
-          <SimpleBarChart data={charts.category.slice(0, 6)} color="#6366f1" />
+          <SimpleBarChart data={charts.category.slice(0, 6)} color="#0fb6cf" />
         </div>
       )}
 
@@ -139,7 +150,7 @@ export function DashboardCharts({ charts, evolution, isLoading }: DashboardChart
                     {/* Created Bar */}
                     <div className="w-4 bg-blue-50/50 hover:bg-blue-100/50 rounded-t transition-colors relative h-full flex items-end justify-center">
                       <div
-                        className="w-full bg-gradient-to-t from-blue-500 to-blue-600 rounded-t shadow-sm transition-all duration-500 ease-out group-hover:from-blue-400 group-hover:to-blue-500"
+                        className="w-full bg-blue-500 rounded-t shadow-sm transition-all duration-500 ease-out group-hover:bg-blue-400"
                         style={{ height: `${createdPct}%` }}
                       />
                       <span className="absolute -top-6 text-[10px] font-bold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -150,7 +161,7 @@ export function DashboardCharts({ charts, evolution, isLoading }: DashboardChart
                     {/* Closed Bar */}
                     <div className="w-4 bg-green-50/50 hover:bg-green-100/50 rounded-t transition-colors relative h-full flex items-end justify-center">
                       <div
-                        className="w-full bg-gradient-to-t from-green-500 to-green-600 rounded-t shadow-sm transition-all duration-500 ease-out group-hover:from-green-400 group-hover:to-green-500"
+                        className="w-full bg-green-500 rounded-t shadow-sm transition-all duration-500 ease-out group-hover:bg-green-400"
                         style={{ height: `${closedPct}%` }}
                       />
                       <span className="absolute -top-6 text-[10px] font-bold text-green-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">

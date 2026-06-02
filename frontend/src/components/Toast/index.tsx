@@ -89,7 +89,7 @@ const ToastCard = ({
             ? "bg-green-500"
             : toast.type === "error"
             ? "bg-red-500"
-            : "bg-blue-500"
+            : "bg-[#0fb6cf]"
         }
       `}
     >

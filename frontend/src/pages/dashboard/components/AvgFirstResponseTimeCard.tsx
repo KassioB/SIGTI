@@ -41,7 +41,7 @@ export function AvgFirstResponseTimeCard({ isLoading = false, queryParams = {} }
   return (
     <div className="group relative bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-lg hover:border-slate-200 transition-all duration-300">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-3 rounded-xl bg-gradient-to-r from-violet-500 to-violet-600 shadow-lg shadow-violet-200">
+        <div className="p-3 rounded-xl bg-violet-600 shadow-lg shadow-violet-200">
           <MdAccessTime className="w-5 h-5 text-white" />
         </div>
         <div>

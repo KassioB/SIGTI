@@ -30,10 +30,10 @@ export function OperationalEfficiencyCard({ isLoading = false, queryParams = {} 
   if (!data) return null;
 
   const statusConfig = {
-    excellent: { icon: MdCheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Excelente', barColor: 'from-emerald-400 to-emerald-500' },
-    good: { icon: MdCheckCircle, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Bom', barColor: 'from-blue-400 to-blue-500' },
-    fair: { icon: MdWarning, color: 'text-amber-600', bg: 'bg-amber-50', label: 'Regular', barColor: 'from-amber-400 to-amber-500' },
-    poor: { icon: MdError, color: 'text-rose-600', bg: 'bg-rose-50', label: 'Ruim', barColor: 'from-rose-400 to-rose-500' },
+    excellent: { icon: MdCheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Excelente', barColor: 'bg-emerald-500' },
+    good: { icon: MdCheckCircle, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Bom', barColor: 'bg-blue-500' },
+    fair: { icon: MdWarning, color: 'text-amber-600', bg: 'bg-amber-50', label: 'Regular', barColor: 'bg-amber-500' },
+    poor: { icon: MdError, color: 'text-rose-600', bg: 'bg-rose-50', label: 'Ruim', barColor: 'bg-rose-500' },
   };
 
   const cfg = statusConfig[data.status];
@@ -59,7 +59,7 @@ export function OperationalEfficiencyCard({ isLoading = false, queryParams = {} 
       <div className="mb-4">
         <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
           <div
-            className={`h-full bg-gradient-to-r ${cfg.barColor} rounded-full transition-all duration-1000 ease-out`}
+            className={`h-full ${cfg.barColor} rounded-full transition-all duration-1000 ease-out`}
             style={{ width: `${Math.min(data.efficiency, 100)}%` }}
           />
         </div>

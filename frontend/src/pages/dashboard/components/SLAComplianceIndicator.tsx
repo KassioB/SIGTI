@@ -63,31 +63,31 @@ export function SLAComplianceIndicator({ isLoading = false, queryParams = {} }: 
   const getComplianceInfo = (percentage: number) => {
     if (percentage >= 90) return { 
       label: 'Excelente', 
-      color: 'from-emerald-500 to-emerald-600', 
+      color: 'bg-emerald-500', 
       bgColor: 'bg-emerald-500',
       textColor: 'text-emerald-600',
-      barColor: 'from-emerald-400 to-emerald-500'
+      barColor: 'bg-emerald-500'
     };
     if (percentage >= 70) return { 
       label: 'Bom', 
-      color: 'from-blue-500 to-blue-600', 
+      color: 'bg-blue-500', 
       bgColor: 'bg-blue-500',
       textColor: 'text-blue-600',
-      barColor: 'from-blue-400 to-blue-500'
+      barColor: 'bg-blue-500'
     };
     if (percentage >= 50) return { 
       label: 'Atenção', 
-      color: 'from-amber-500 to-amber-600', 
+      color: 'bg-amber-500', 
       bgColor: 'bg-amber-500',
       textColor: 'text-amber-600',
-      barColor: 'from-amber-400 to-amber-500'
+      barColor: 'bg-amber-500'
     };
     return { 
       label: 'Crítico', 
-      color: 'from-rose-500 to-rose-600', 
+      color: 'bg-rose-500', 
       bgColor: 'bg-rose-500',
       textColor: 'text-rose-600',
-      barColor: 'from-rose-400 to-rose-500'
+      barColor: 'bg-rose-500'
     };
   };
 
@@ -95,11 +95,10 @@ export function SLAComplianceIndicator({ isLoading = false, queryParams = {} }: 
 
   return (
     <div className="group relative bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-lg hover:border-slate-200 transition-all duration-300">
-      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-50 to-transparent rounded-bl-full opacity-0 group-hover:opacity-100 transition-opacity" />
       
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className={`p-3 rounded-xl bg-gradient-to-r ${info.color} shadow-lg shadow-slate-200`}>
+          <div className={`p-3 rounded-xl ${info.color} shadow-lg shadow-slate-200`}>
             {data.slaCompliance >= 50 ? (
               <MdVerifiedUser className="w-5 h-5 text-white" />
             ) : (
@@ -120,7 +119,7 @@ export function SLAComplianceIndicator({ isLoading = false, queryParams = {} }: 
       <div className="mb-4">
         <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
           <div 
-            className={`h-full bg-gradient-to-r ${info.barColor} rounded-full transition-all duration-1000 ease-out`}
+            className={`h-full ${info.barColor} rounded-full transition-all duration-1000 ease-out`}
             style={{ width: `${data.slaCompliance}%` }}
           />
         </div>

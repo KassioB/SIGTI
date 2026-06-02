@@ -7,12 +7,12 @@ interface ActiveKpiCardsProps {
 }
 
 const config = [
-  { key: 'totalActive' as const, label: 'Total em Aberto', icon: MdAssignment, color: 'from-slate-600 to-slate-700' },
-  { key: 'inProgress' as const, label: 'Em Andamento', icon: MdTrendingUp, color: 'from-indigo-500 to-indigo-600' },
-  { key: 'backlog' as const, label: 'Backlog (>4 dias)', icon: MdOutlineInventory, color: 'from-amber-500 to-amber-600' },
-  { key: 'criticalOpen' as const, label: 'Críticos Abertos', icon: MdWarning, color: 'from-rose-500 to-rose-600' },
-  { key: 'overdueCount' as const, label: 'Chamados Atrasados', icon: MdAccessAlarm, color: 'from-orange-500 to-orange-600' },
-  { key: 'overdueRate' as const, label: 'Taxa de Atraso', icon: MdPercent, color: 'from-red-500 to-red-600', suffix: '%' },
+  { key: 'totalActive' as const, label: 'Total em Aberto', icon: MdAssignment, color: 'bg-slate-600' },
+  { key: 'inProgress' as const, label: 'Em Andamento', icon: MdTrendingUp, color: 'bg-[#004995]' },
+  { key: 'backlog' as const, label: 'Backlog (>4 dias)', icon: MdOutlineInventory, color: 'bg-amber-500' },
+  { key: 'criticalOpen' as const, label: 'Críticos Abertos', icon: MdWarning, color: 'bg-rose-500' },
+  { key: 'overdueCount' as const, label: 'Chamados Atrasados', icon: MdAccessAlarm, color: 'bg-orange-500' },
+  { key: 'overdueRate' as const, label: 'Taxa de Atraso', icon: MdPercent, color: 'bg-red-500', suffix: '%' },
 ];
 
 export function ActiveKpiCards({ data, isLoading }: ActiveKpiCardsProps) {
@@ -44,14 +44,14 @@ export function ActiveKpiCards({ data, isLoading }: ActiveKpiCardsProps) {
             className="group relative bg-white/80 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 hover:border-slate-300/50 transition-all duration-500 hover:-translate-y-2"
             style={{ animationDelay: `${idx * 80}ms` }}
           >
-            <div className={`absolute -inset-px rounded-2xl bg-gradient-to-br ${color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
+            <div className={`absolute -inset-px rounded-2xl ${color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
 
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-4">
                 <span className="text-xs font-semibold text-slate-500 line-clamp-1 uppercase tracking-wide">
                   {label}
                 </span>
-                <div className={`p-2.5 rounded-xl bg-gradient-to-r ${color} shadow-lg group-hover:scale-110 group-hover:shadow-xl transition-all duration-300`}>
+                <div className={`p-2.5 rounded-xl ${color} shadow-lg group-hover:scale-110 group-hover:shadow-xl transition-all duration-300`}>
                   <Icon className="w-4 h-4 text-white" />
                 </div>
               </div>

@@ -58,7 +58,7 @@ export function CategoryByUnitChart({ isLoading = false, queryParams = {} }: Pro
                     <span className="text-xs text-slate-600 w-1/3 truncate">{cat.category}</span>
                     <div className="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-teal-400 to-teal-500 rounded-full transition-all duration-500"
+                        className="h-full bg-teal-500 rounded-full transition-all duration-500"
                         style={{ width: `${(cat.count / maxCatCount) * 100}%` }}
                       />
                     </div>

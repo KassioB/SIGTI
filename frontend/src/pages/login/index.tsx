@@ -61,7 +61,7 @@ export default function Login() {
   };
 
   return (
-    <div className="w-full h-screen flex items-center justify-center relative overflow-hidden">
+    <div className="w-full min-h-screen flex items-center justify-center relative overflow-hidden py-8">
       {/* Base gradient background */}
       <div className="absolute inset-0" style={{
         background: 'linear-gradient(135deg, #c8dff0 0%, #dceef8 20%, #eaf4fb 40%, #f4f9fd 60%, #e8f0f8 80%, #c5d8ec 100%)'
@@ -78,12 +78,12 @@ export default function Login() {
           top: 0,
           height: '100%',
           width: 'auto',
-          maxWidth: '28%',
+          maxWidth: '22%',
           opacity: 0.22,
           pointerEvents: 'none',
         }}
       >
-        <g stroke="#13b5c7" strokeWidth="1.8" fill="none">
+        <g stroke="#0fb6cf" strokeWidth="1.8" fill="none">
           <polyline points="0,60  55,60  55,100 120,100" />
           <polyline points="0,100 35,100 35,140  90,140" />
           <polyline points="0,140 70,140 70,180 150,180" />
@@ -112,7 +112,7 @@ export default function Login() {
           <line x1="160" y1="300" x2="220" y2="300" />
           <line x1="170" y1="380" x2="230" y2="380" />
         </g>
-        <g fill="#004d91">
+        <g fill="#004995">
           {[
             [55, 60], [120, 100], [35, 100], [90, 140], [70, 140], [150, 180], [45, 180],
             [115, 220], [60, 220], [130, 260], [80, 260], [160, 300], [50, 300], [120, 340],
@@ -138,7 +138,7 @@ export default function Login() {
           top: 0,
           height: '100%',
           width: 'auto',
-          maxWidth: '28%',
+          maxWidth: '22%',
           opacity: 0.22,
           pointerEvents: 'none',
           transform: 'scaleX(-1)',
@@ -171,7 +171,7 @@ export default function Login() {
           <line x1="160" y1="300" x2="220" y2="300" />
           <line x1="170" y1="380" x2="230" y2="380" />
         </g>
-        <g fill="#004d91">
+        <g fill="#004995">
           {[
             [55, 60], [120, 100], [35, 100], [90, 140], [70, 140], [150, 180], [45, 180],
             [115, 220], [60, 220], [130, 260], [80, 260], [160, 300], [50, 300], [120, 340],
@@ -220,15 +220,15 @@ export default function Login() {
               </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FiUser className="w-5 h-5 text-slate-400 group-focus-within:text-[#004c99] transition-colors" />
+                  <FiUser className="w-5 h-5 text-slate-400 group-focus-within:text-[#004995] transition-colors" />
                 </div>
                 <input
                   type="text"
                   placeholder="Digite seu usuário"
-                  className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004c99] focus:ring-4 focus:ring-[#00afcc]/5 transition-all duration-200"
+                  className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004995] focus:ring-4 focus:ring-[#0fb6cf]/10 transition-all duration-200"
                   {...registerLogin("login", { required: true })}
                 />
-                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#004c99] to-[#00afcc] opacity-0 group-focus-within:opacity-100 transition-opacity rounded-b-xl" />
+                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#004995] to-[#0fb6cf] opacity-0 group-focus-within:opacity-100 transition-opacity rounded-b-xl" />
               </div>
               {errorsLogin.login && (
                 <p className="text-xs text-rose-500 font-medium flex items-center gap-1">
@@ -250,12 +250,12 @@ export default function Login() {
               </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FiLock className="w-5 h-5 text-slate-400 group-focus-within:text-[#004c99] transition-colors" />
+                  <FiLock className="w-5 h-5 text-slate-400 group-focus-within:text-[#004995] transition-colors" />
                 </div>
                 <input
                   type={mostrarSenha ? "text" : "password"}
                   placeholder="Digite sua senha"
-                  className="w-full pl-12 pr-14 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004c99] focus:ring-4 focus:ring-[#00afcc]/5 transition-all duration-200"
+                  className="w-full pl-12 pr-14 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004995] focus:ring-4 focus:ring-[#0fb6cf]/10 transition-all duration-200"
                   {...registerLogin("senha", { required: true })}
                 />
                 <button
@@ -285,7 +285,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full relative overflow-hidden group bg-gradient-to-r from-[#13B5C7] to-[#004D91] text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-[#13B5C7]/25 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+              className="w-full relative overflow-hidden group bg-gradient-to-r from-[#0fb6cf] to-[#004995] text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-[#0fb6cf]/25 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               <span className={`relative z-10 flex items-center justify-center gap-2 ${submitting ? 'opacity-0' : 'opacity-100'} transition-opacity`}>
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -301,7 +301,7 @@ export default function Login() {
                   </svg>
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#004D91] to-[#13B5C7] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#004995] to-[#0fb6cf] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </button>
           </form>
 

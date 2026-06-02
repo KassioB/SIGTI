@@ -79,37 +79,25 @@ const RegisterUser = () => {
     }
   };
 
-  const setores: { value: Setor; label: string; activeClass: string; inactiveClass: string }[] = [
-    {
-      value: "ADMIN",
-      label: "Administração",
-      activeClass: "bg-purple-600 text-white border-purple-600 shadow-lg shadow-purple-200",
-      inactiveClass: "text-purple-600 hover:bg-purple-50 border-purple-200 bg-white",
-    },
-    {
-      value: "GESTAO",
-      label: "Gestão",
-      activeClass: "bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-200",
-      inactiveClass: "text-blue-600 hover:bg-blue-50 border-blue-200 bg-white",
-    },
-  ];
-
-  const inputClass = "w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-700 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 transition shadow-sm";
-  const labelClass = "text-sm font-semibold text-gray-700 flex items-center gap-2";
+  const inputClass = "w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 text-sm focus:border-[#004995] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#004995]/10 transition shadow-sm";
+  const labelClass = "text-sm font-semibold text-slate-700 flex items-center gap-2";
 
   return (
-    <div className="flex flex-col bg-gray-50 min-h-full">
+    <div className="flex flex-col bg-slate-50 min-h-full">
       {/* Page Header */}
-      <div className="flex-shrink-0 bg-white border-b border-gray-100 px-8 pt-7 pb-5 shadow-sm">
+      <div className="flex-shrink-0 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 px-4 md:px-8 pt-5 md:pt-7 pb-4 md:pb-5 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 shadow-lg shadow-blue-200">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#004995] to-[#0fb6cf] shadow-lg shadow-[#0fb6cf]/20">
             <MdPersonAdd className="text-white" size={22} />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900 leading-tight">
+            <h1
+              className="text-xl font-bold text-slate-800 leading-tight"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
               Cadastrar Usuário
             </h1>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 font-medium">
               Preencha os dados abaixo para criar um novo acesso ao sistema
             </p>
           </div>
@@ -117,11 +105,14 @@ const RegisterUser = () => {
       </div>
 
       {/* Form */}
-      <div className="p-8">
+      <div className="p-4 md:p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl mx-auto">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-              <h2 className="text-white font-semibold text-lg flex items-center gap-2">
+          <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
+            <div className="bg-gradient-to-r from-[#004995] to-[#0fb6cf] px-6 py-4">
+              <h2
+                className="text-white font-semibold text-lg flex items-center gap-2"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
                 <MdAccountCircle className="text-xl" />
                 Dados do Usuário
               </h2>
@@ -131,7 +122,7 @@ const RegisterUser = () => {
                 {/* Nome Completo */}
                 <div className="md:col-span-2">
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdPerson className="text-indigo-600" />
+                    <MdPerson className="text-[#004995]" />
                     Nome Completo *
                   </label>
                   <input
@@ -148,7 +139,7 @@ const RegisterUser = () => {
                 {/* Nome de Usuário */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdAccountCircle className="text-indigo-600" />
+                    <MdAccountCircle className="text-[#004995]" />
                     Nome de Usuário *
                   </label>
                   <input
@@ -174,39 +165,57 @@ const RegisterUser = () => {
                 {/* Setor */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdBadge className="text-indigo-600" />
+                    <MdBadge className="text-[#004995]" />
                     Setor *
                   </label>
                   <div className="grid grid-cols-2 gap-3">
-                    {setores.map((s) => {
-                      const isSelected = setorSelecionado === s.value;
-                      return (
-                        <label
-                          key={s.value}
-                          className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 text-center
-                            ${s.value === "ADMIN" && isSelected ? "bg-purple-600 text-white border-purple-600 shadow-lg shadow-purple-200" : ""}
-                            ${s.value === "ADMIN" && !isSelected ? "text-purple-600 hover:bg-purple-50 border-purple-200 bg-white" : ""}
-                            ${s.value === "GESTAO" && isSelected ? "bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-200" : ""}
-                            ${s.value === "GESTAO" && !isSelected ? "text-blue-600 hover:bg-blue-50 border-blue-200 bg-white" : ""}
-                          `}
-                        >
-                          <input
-                            type="radio"
-                            value={s.value}
-                            className="sr-only"
-                            checked={isSelected}
-                            onChange={() => {
-                              setSetorSelecionado(s.value);
-                              setValue("setor", s.value);
-                            }}
-                          />
-                          <div>
-                            <div>{s.value}</div>
-                            <div className="text-[11px] font-normal opacity-75">{s.label}</div>
-                          </div>
-                        </label>
-                      );
-                    })}
+                    {/* ADMIN option */}
+                    <label
+                      className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 text-center
+                        ${setorSelecionado === "ADMIN"
+                          ? "bg-purple-600 text-white border-purple-600 shadow-lg shadow-purple-200"
+                          : "text-purple-600 hover:bg-purple-50 border-purple-200 bg-white"
+                        }`}
+                    >
+                      <input
+                        type="radio"
+                        value="ADMIN"
+                        className="sr-only"
+                        checked={setorSelecionado === "ADMIN"}
+                        onChange={() => {
+                          setSetorSelecionado("ADMIN");
+                          setValue("setor", "ADMIN");
+                        }}
+                      />
+                      <div>
+                        <div>ADMIN</div>
+                        <div className="text-[11px] font-normal opacity-75">Administração</div>
+                      </div>
+                    </label>
+
+                    {/* GESTAO option */}
+                    <label
+                      className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 text-center
+                        ${setorSelecionado === "GESTAO"
+                          ? "bg-[#004995] text-white border-[#004995] shadow-lg shadow-[#004995]/20"
+                          : "text-[#004995] hover:bg-[#004995]/5 border-[#004995]/30 bg-white"
+                        }`}
+                    >
+                      <input
+                        type="radio"
+                        value="GESTAO"
+                        className="sr-only"
+                        checked={setorSelecionado === "GESTAO"}
+                        onChange={() => {
+                          setSetorSelecionado("GESTAO");
+                          setValue("setor", "GESTAO");
+                        }}
+                      />
+                      <div>
+                        <div>GESTAO</div>
+                        <div className="text-[11px] font-normal opacity-75">Gestão</div>
+                      </div>
+                    </label>
                   </div>
                   {errors.setor && (
                     <span className="text-red-500 text-xs mt-1">Selecione um setor!</span>
@@ -216,7 +225,7 @@ const RegisterUser = () => {
                 {/* Senha */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdLock className="text-indigo-600" />
+                    <MdLock className="text-[#004995]" />
                     Senha *
                   </label>
                   <div className="relative">
@@ -233,7 +242,7 @@ const RegisterUser = () => {
                     <button
                       type="button"
                       onClick={() => setMostrarSenha(!mostrarSenha)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"
                     >
                       {mostrarSenha ? <IoEye size={18} /> : <IoEyeOff size={18} />}
                     </button>
@@ -248,7 +257,7 @@ const RegisterUser = () => {
                 {/* Confirmar Senha */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdLock className="text-indigo-600" />
+                    <MdLock className="text-[#004995]" />
                     Confirmar Senha *
                   </label>
                   <input
@@ -277,14 +286,14 @@ const RegisterUser = () => {
             <button
               type="button"
               onClick={() => { reset(); setSetorSelecionado(null); }}
-              className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl font-medium text-sm hover:bg-gray-200 transition-colors border border-gray-200 shadow-sm"
+              className="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-medium text-sm hover:bg-slate-200 transition-colors border border-slate-200 shadow-sm"
             >
               Limpar
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-medium text-sm hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-8 py-3 bg-gradient-to-r from-[#004995] to-[#0fb6cf] text-white rounded-xl font-semibold text-sm hover:shadow-lg hover:shadow-[#0fb6cf]/20 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <MdSave className="text-lg" />
               {submitting ? "Cadastrando..." : "Cadastrar Usuário"}
@@ -295,9 +304,12 @@ const RegisterUser = () => {
         {/* Lista de usuários criados */}
         {usuariosCriados.length > 0 && (
           <div className="max-w-3xl mx-auto mt-8">
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-              <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
-                <h2 className="text-white font-semibold text-lg flex items-center gap-2">
+            <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
+              <div className="bg-gradient-to-r from-[#004995] to-[#0fb6cf] px-6 py-4">
+                <h2
+                  className="text-white font-semibold text-lg flex items-center gap-2"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
                   <MdPersonAdd className="text-xl" />
                   Usuários criados nesta sessão
                 </h2>
@@ -306,17 +318,17 @@ const RegisterUser = () => {
                 {usuariosCriados.map((u) => (
                   <div
                     key={u.id}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100"
+                    className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-100">
-                        <MdPerson className="text-indigo-600" size={18} />
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#004995]/10">
+                        <MdPerson className="text-[#004995]" size={18} />
                       </div>
                       <div>
-                        <span className="text-sm font-semibold text-gray-800">
+                        <span className="text-sm font-semibold text-slate-800">
                           {u.nome}
                         </span>
-                        <span className="text-xs text-gray-400 block">
+                        <span className="text-xs text-slate-400 block">
                           @{u.username}
                         </span>
                       </div>
@@ -325,7 +337,7 @@ const RegisterUser = () => {
                       className={`text-[11px] font-bold px-3 py-1 rounded-full ${
                         u.setor === "ADMIN"
                           ? "bg-purple-100 text-purple-800"
-                          : "bg-blue-100 text-blue-800"
+                          : "bg-[#004995]/10 text-[#004995]"
                       }`}
                     >
                       {u.setor}

@@ -160,7 +160,7 @@ const Dashboard = () => {
             />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="relative bg-white rounded-2xl p-6 border border-slate-200 shadow-sm overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-indigo-50 to-transparent rounded-bl-full" />
+
                 <h3 className="text-lg font-semibold text-slate-800 mb-6 flex items-center gap-2">
                   <span className="w-1 h-6 bg-indigo-500 rounded-full" />
                   Por Unidade
@@ -175,7 +175,7 @@ const Dashboard = () => {
                         </div>
                         <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full transition-all duration-700 ease-out group-hover:from-indigo-400 group-hover:to-indigo-500"
+                            className="h-full bg-[#004995] rounded-full transition-all duration-700 ease-out group-hover:bg-[#003570]"
                             style={{ width: `${(item.value / Math.max(...charts.unit.map(u => u.value))) * 100}%` }}
                           />
                         </div>
@@ -187,7 +187,7 @@ const Dashboard = () => {
                 )}
               </div>
               <div className="relative bg-white rounded-2xl p-6 border border-slate-200 shadow-sm overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-50 to-transparent rounded-bl-full" />
+
                 <h3 className="text-lg font-semibold text-slate-800 mb-6 flex items-center gap-2">
                   <span className="w-1 h-6 bg-emerald-500 rounded-full" />
                   Por Setor
@@ -202,7 +202,7 @@ const Dashboard = () => {
                         </div>
                         <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-700 ease-out group-hover:from-emerald-400 group-hover:to-emerald-500"
+                            className="h-full bg-emerald-600 rounded-full transition-all duration-700 ease-out group-hover:bg-emerald-500"
                             style={{ width: `${(item.value / Math.max(...charts.department.map(d => d.value))) * 100}%` }}
                           />
                         </div>
@@ -253,9 +253,6 @@ const Dashboard = () => {
     <div className="min-h-screen bg-slate-50/50">
       {/* Background Pattern */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden left-[80px]">
-        <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-blue-50/50 to-transparent" />
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-indigo-100/40 to-transparent rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-gradient-to-br from-blue-100/30 to-transparent rounded-full blur-3xl" />
       </div>
 
       {/* Header */}
@@ -263,7 +260,7 @@ const Dashboard = () => {
         <div className="max-w-7xl mx-auto px-6 py-5">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1e3988] to-[#2563eb] flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#004995] to-[#0fb6cf] flex items-center justify-center shadow-lg shadow-[#0fb6cf]/20 group-hover:scale-105 transition-transform">
                 <MdDashboard className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -301,19 +298,19 @@ const Dashboard = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`group relative flex items-center gap-3 px-5 py-4 text-sm font-semibold transition-all duration-300 whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'text-[#1e3988]'
+                    ? 'text-[#004995]'
                     : 'text-slate-400 hover:text-slate-600'
                 }`}
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 <span className={`transition-colors duration-300 ${
-                  activeTab === tab.id ? 'text-[#1e3988]' : 'text-slate-400 group-hover:text-slate-600'
+                  activeTab === tab.id ? 'text-[#004995]' : 'text-slate-400 group-hover:text-slate-600'
                 }`}>
                   {tab.icon}
                 </span>
                 <span>{tab.label}</span>
                 {activeTab === tab.id && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#1e3988] to-[#2563eb] rounded-full" />
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#004995] rounded-full" />
                 )}
               </button>
             ))}

@@ -58,7 +58,7 @@ export function ResolutionByCategoryChart({ isLoading = false, queryParams = {} 
             </div>
             <div className="h-4 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 rounded-full transition-all duration-700 ease-out group-hover:opacity-80"
+                className="h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out group-hover:opacity-80"
                 style={{ width: `${(cat.avgTimeMinutes / maxMinutes) * 100}%` }}
               />
             </div>

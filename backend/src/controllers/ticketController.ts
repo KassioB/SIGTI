@@ -128,12 +128,15 @@ export const archiveTicket = async (
       })
     }
 
+    const nextIsArchived = !currentTicket.isArchived;
+
     const ticket = await prisma.ticket.update({
       where: {
         id: String(id),
       },
       data: {
-        isArchived: !currentTicket.isArchived,
+        isArchived: nextIsArchived,
+        status: nextIsArchived ? 'finalizado' : 'backlog',
         history: {
           create: history,
         },

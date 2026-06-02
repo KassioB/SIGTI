@@ -110,7 +110,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
               </label>
               <input
                 {...register("nome", { required: "Campo obrigatório" })}
-                className="w-full p-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                className="w-full p-3 border border-slate-200 rounded-xl focus:border-[#004995] focus:ring-4 focus:ring-[#004995]/10 focus:outline-none transition-all"
                 placeholder="Nome do usuário"
               />
               {errors.nome && (
@@ -125,7 +125,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
               <input
                 {...register("email")}
                 type="email"
-                className="w-full p-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                className="w-full p-3 border border-slate-200 rounded-xl focus:border-[#004995] focus:ring-4 focus:ring-[#004995]/10 focus:outline-none transition-all"
                 placeholder="usuario@email.com"
               />
             </div>
@@ -136,7 +136,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
               </label>
               <input
                 {...register("departamento")}
-                className="w-full p-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                className="w-full p-3 border border-slate-200 rounded-xl focus:border-[#004995] focus:ring-4 focus:ring-[#004995]/10 focus:outline-none transition-all"
                 placeholder="Ex: TI, RH"
               />
             </div>
@@ -147,7 +147,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
               </label>
               <input
                 {...register("cargo")}
-                className="w-full p-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                className="w-full p-3 border border-slate-200 rounded-xl focus:border-[#004995] focus:ring-4 focus:ring-[#004995]/10 focus:outline-none transition-all"
                 placeholder="Ex: Analista"
               />
             </div>
@@ -158,7 +158,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
               </label>
               <select
                 {...register("setor", { required: "Campo obrigatório" })}
-                className="w-full p-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all appearance-none bg-no-repeat bg-[right_1rem_center]"
+                className="w-full p-3 border border-slate-200 rounded-xl focus:border-[#004995] focus:ring-4 focus:ring-[#004995]/10 focus:outline-none transition-all appearance-none bg-no-repeat bg-[right_1rem_center]"
               >
                 <option value="ADMIN">ADMIN</option>
                 <option value="GESTAO">GESTAO</option>
@@ -174,7 +174,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
                   minLength: { value: 8, message: "A senha deve ter pelo menos 8 caracteres" }
                 })}
                 type="password"
-                className="w-full p-3 border border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+                className="w-full p-3 border border-slate-200 rounded-xl focus:border-[#004995] focus:ring-4 focus:ring-[#004995]/10 focus:outline-none transition-all"
                 placeholder="••••••••"
               />
               {errors.password && (
@@ -187,7 +187,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
                 type="checkbox"
                 id="ativo"
                 {...register("ativo")}
-                className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="w-5 h-5 rounded border-gray-300 text-[#004995] focus:ring-[#004995]/20"
               />
               <label htmlFor="ativo" className="text-sm font-bold text-gray-700 cursor-pointer">
                 Usuário Ativo
@@ -206,7 +206,7 @@ const EditUserModal = ({ isOpen, user, onClose, onUpdate }: Props) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-700 text-white font-bold rounded-xl hover:shadow-lg hover:shadow-blue-200 disabled:opacity-50 transition-all"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-[#004995] to-[#0fb6cf] text-white font-bold rounded-xl hover:shadow-lg hover:shadow-[#0fb6cf]/20 disabled:opacity-50 transition-all"
             >
               {isSubmitting ? "Salvando..." : "Salvar Alterações"}
             </button>

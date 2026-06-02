@@ -8,12 +8,12 @@ interface KpiCardsProps {
 }
 
 const config = [
-  { key: 'totalTickets', label: 'Total de Chamados', icon: MdAssignment, color: 'from-slate-600 to-slate-700' },
-  { key: 'totalResolved', label: 'Resolvidos', icon: MdCheckCircle, color: 'from-emerald-500 to-emerald-600' },
-  { key: 'inProgress', label: 'Em Andamento', icon: MdTrendingUp, color: 'from-indigo-500 to-indigo-600' },
-  { key: 'backlog', label: 'Backlog (>4 dias)', icon: MdOutlineInventory, color: 'from-amber-500 to-amber-600' },
-  { key: 'criticalOpen', label: 'Críticos Abertos', icon: MdWarning, color: 'from-rose-500 to-rose-600' },
-  { key: 'resolutionRate', label: 'Taxa de Resolução', icon: MdCheckCircle, color: 'from-blue-500 to-blue-600', suffix: '%' },
+  { key: 'totalTickets', label: 'Total de Chamados', icon: MdAssignment, color: 'bg-slate-600' },
+  { key: 'totalResolved', label: 'Resolvidos', icon: MdCheckCircle, color: 'bg-emerald-500' },
+  { key: 'inProgress', label: 'Em Andamento', icon: MdTrendingUp, color: 'bg-[#004995]' },
+  { key: 'backlog', label: 'Backlog (>4 dias)', icon: MdOutlineInventory, color: 'bg-amber-500' },
+  { key: 'criticalOpen', label: 'Críticos Abertos', icon: MdWarning, color: 'bg-rose-500' },
+  { key: 'resolutionRate', label: 'Taxa de Resolução', icon: MdCheckCircle, color: 'bg-blue-500', suffix: '%' },
 ];
 
 export function KpiCards({ data, isLoading }: KpiCardsProps) {
@@ -59,11 +59,8 @@ export function KpiCards({ data, isLoading }: KpiCardsProps) {
               transitionDelay: `${idx * 50}ms`
             }}
           >
-            {/* Gradient Glow Effect */}
-            <div className={`absolute -inset-px rounded-2xl bg-gradient-to-br ${color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
-            
-            {/* Corner Accent */}
-            <div className={`absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-slate-50/50 to-transparent rounded-tr-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+            {/* Glow Effect */}
+            <div className={`absolute -inset-px rounded-2xl ${color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
             
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-4">
@@ -73,7 +70,7 @@ export function KpiCards({ data, isLoading }: KpiCardsProps) {
                 >
                   {label}
                 </span>
-                <div className={`p-2.5 rounded-xl bg-gradient-to-r ${color} shadow-lg group-hover:scale-110 group-hover:shadow-xl transition-all duration-300`}>
+                <div className={`p-2.5 rounded-xl ${color} shadow-lg group-hover:scale-110 group-hover:shadow-xl transition-all duration-300`}>
                   <Icon className="w-4 h-4 text-white" />
                 </div>
               </div>

@@ -54,7 +54,7 @@ export function EquipmentIssuesChart({ isLoading = false, queryParams = {} }: Pr
             </div>
             <div className="h-4 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-rose-400 to-rose-500 rounded-full transition-all duration-700 ease-out group-hover:opacity-80"
+                className="h-full bg-rose-500 rounded-full transition-all duration-700 ease-out group-hover:opacity-80"
                 style={{ width: `${(item.count / maxCount) * 100}%` }}
               />
             </div>

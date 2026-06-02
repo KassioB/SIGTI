@@ -51,29 +51,29 @@ const COLUMN_CONFIG: Record<string, {
 }> = {
   backlog: {
     label: "Para Fazer",
-    gradient: "from-blue-600 to-indigo-600",
-    border: "border-blue-500",
-    badge: "bg-blue-100 text-blue-700",
+    gradient: "from-[#eab308] to-[#ca8a04]",
+    border: "border-[#eab308]",
+    badge: "bg-white/20 text-white",
     icon: <HiOutlineExclamationTriangle size={16} />,
-    emptyIcon: <HiOutlineExclamationTriangle size={32} className="text-blue-300" />,
+    emptyIcon: <HiOutlineExclamationTriangle size={32} className="text-[#eab308]/40" />,
     emptyMsg: "Nenhum chamado no backlog",
   },
   pending: {
     label: "Em Andamento",
-    gradient: "from-amber-500 to-orange-500",
-    border: "border-amber-400",
-    badge: "bg-amber-100 text-amber-700",
+    gradient: "from-[#003570] to-[#004995]",
+    border: "border-[#004995]",
+    badge: "bg-white/20 text-white",
     icon: <HiOutlineClock size={16} />,
-    emptyIcon: <HiOutlineClock size={32} className="text-amber-300" />,
+    emptyIcon: <HiOutlineClock size={32} className="text-[#004995]/40" />,
     emptyMsg: "Nenhum chamado em andamento",
   },
   todo: {
     label: "Aguardando Cliente",
-    gradient: "from-purple-600 to-violet-600",
-    border: "border-purple-500",
-    badge: "bg-purple-100 text-purple-700",
+    gradient: "from-[#10b981] to-[#059669]",
+    border: "border-[#10b981]",
+    badge: "bg-white/20 text-white",
     icon: <HiOutlineCheckCircle size={16} />,
-    emptyIcon: <HiOutlineCheckCircle size={32} className="text-purple-300" />,
+    emptyIcon: <HiOutlineCheckCircle size={32} className="text-[#10b981]/40" />,
     emptyMsg: "Nenhum chamado aguardando",
   },
 }
@@ -219,10 +219,10 @@ const Boards = () => {
       <div className="flex flex-col bg-slate-50 min-h-full">
 
         {/* ── Page Header ─────────────────────────────────────────────────── */}
-        <div className="flex-shrink-0 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 px-8 pt-7 pb-5 shadow-sm">
+        <div className="flex-shrink-0 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 px-4 md:px-8 pt-5 md:pt-7 pb-4 md:pb-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1e3988] to-[#2563eb] shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#004995] to-[#0fb6cf] shadow-lg shadow-[#0fb6cf]/20 group-hover:scale-105 transition-transform">
                 <MdOutlineViewKanban className="text-white" size={22} />
               </div>
               <div>
@@ -240,9 +240,9 @@ const Boards = () => {
 
             {/* Total badge */}
             {!isLoading && (
-              <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#1e3988]/5 to-[#2563eb]/5 px-5 py-3 border border-[#1e3988]/10">
+              <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#004995]/5 to-[#0fb6cf]/5 px-5 py-3 border border-[#004995]/10">
                 <span 
-                  className="text-3xl font-bold text-[#1e3988]"
+                  className="text-3xl font-bold text-[#004995]"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   {totalVisible}
@@ -257,16 +257,16 @@ const Boards = () => {
           </div>
 
           {/* ── Filter bar ──────────────────────────────────────────────── */}
-          <div className="mt-6 flex flex-wrap items-center gap-4">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px] max-w-xs group">
-              <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1e3988] transition-colors" size={18} />
+              <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#004995] transition-colors" size={18} />
               <input
                 type="text"
                 placeholder="Buscar chamado..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:border-[#1e3988] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1e3988]/10 transition-all duration-200"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:border-[#004995] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#004995]/10 transition-all duration-200"
               />
             </div>
 
@@ -302,7 +302,7 @@ const Boards = () => {
               <select
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-3 pr-10 text-xs font-semibold text-slate-700 focus:border-[#1e3988] focus:outline-none focus:ring-4 focus:ring-[#1e3988]/10 transition appearance-none cursor-pointer"
+                className="rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-3 pr-10 text-xs font-semibold text-slate-700 focus:border-[#004995] focus:outline-none focus:ring-4 focus:ring-[#004995]/10 transition appearance-none cursor-pointer"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 {SORT_OPTIONS.map(o => (
@@ -314,7 +314,7 @@ const Boards = () => {
         </div>
 
         {/* ── Kanban columns ────────────────────────────────────────────────── */}
-        <div className="overflow-x-auto px-8 py-8">
+        <div className="overflow-x-auto px-4 md:px-8 py-5 md:py-8">
           {isLoading ? (
             <div className="flex gap-6">
               {Object.keys(COLUMN_CONFIG).map(k => (
@@ -372,7 +372,7 @@ const Column = ({ id, column, onOpen }: ColumnProps) => {
   }, [column.items, safeCurrentPage])
 
   return (
-    <div className="flex min-w-[350px] max-w-[450px] flex-1 flex-col">
+    <div className="flex min-w-[300px] md:min-w-[350px] max-w-[450px] flex-1 flex-col">
 
       {/* Column header */}
       <div className={`mb-4 rounded-2xl bg-gradient-to-r ${cfg.gradient} p-4 shadow-lg shadow-black/10 relative overflow-hidden group`}>

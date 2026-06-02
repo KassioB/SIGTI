@@ -13,6 +13,7 @@ import {
     MdUnarchive,
     MdAttachFile,
     MdFileDownload,
+    MdWarning,
 } from "react-icons/md"
 
 import type {
@@ -64,6 +65,9 @@ const TaskModal = ({
 
     const [tab, setTab] =
         useState<Tab>("detalhes")
+
+    const [confirmAction, setConfirmAction] =
+        useState<"archive" | "delete" | null>(null)
 
     const [newComment, setNewComment] =
         useState("")
@@ -180,92 +184,83 @@ const TaskModal = ({
             .toLowerCase()
             .endsWith(".pdf")
 
-    const handleArchive =
-        async () => {
-            const confirmMessage =
-                task.isArchived
-                    ? "Deseja realmente desarquivar este chamado?"
-                    : "Deseja realmente arquivar este chamado?"
+    const handleArchive = async () => {
+        setConfirmAction("archive")
+    }
 
-            if (
-                !confirm(
-                    confirmMessage
-                )
-            ) {
-                return
+    const handleDelete = async () => {
+        setConfirmAction("delete")
+    }
+
+    const executeArchive = async () => {
+        try {
+            const historyItem = {
+                from:
+                    task.isArchived
+                        ? "Arquivados"
+                        : "Desarquivados",
+
+                to:
+                    task.isArchived
+                        ? "Desaquivados"
+                        : "Arquivados",
+
+                user: CURRENT_USER,
+
+                date: new Date().toISOString(),
             }
 
-            try {
-                const historyItem = {
-                    from:
-                        task.isArchived
-                            ? "Arquivados"
-                            : "Desarquivados",
-
-                    to:
-                        task.isArchived
-                            ? "Desaquivados"
-                            : "Arquivados",
-
-                    user: CURRENT_USER,
-
-                    date: new Date().toISOString(),
+            await archiveTicket.mutateAsync(
+                {
+                    id: task.id,
+                    history:
+                        historyItem,
                 }
+            )
 
-                await archiveTicket.mutateAsync(
-                    {
-                        id: task.id,
-                        history:
-                            historyItem,
-                    }
-                )
+            showMessage(
+                task.isArchived
+                    ? "Chamado desarquivado com sucesso!"
+                    : "Chamado arquivado com sucesso!",
+                "success"
+            )
 
-                showMessage(
-                    "Chamado arquivado com sucesso!",
-                    "success"
-                )
+            setConfirmAction(null)
+            onClose()
+        } catch (error) {
+            console.error(error)
 
-                onClose()
-            } catch (error) {
-                console.error(error)
-
-                showMessage(
-                    "Erro ao arquivar chamado",
-                    "error"
-                )
-            }
+            showMessage(
+                task.isArchived
+                    ? "Erro ao desarquivar chamado"
+                    : "Erro ao arquivar chamado",
+                "error"
+            )
         }
+    }
 
-    const handleDelete =
-        async () => {
-            if (
-                !confirm(
-                    "Deseja realmente excluir este chamado?"
-                )
-            ) {
-                return
-            }
+    const executeDelete = async () => {
+        try {
+            await deleteTicket.mutateAsync(
+                task.id
+            )
 
-            try {
-                await deleteTicket.mutateAsync(
-                    task.id
-                )
+            showMessage(
+                "Ticket deletado com sucesso!",
+                "success"
+            )
 
-                showMessage(
-                    "Ticket deletado com sucesso!",
-                    "success"
-                )
+            setConfirmAction(null)
+            onClose()
+        } catch (error) {
+            console.error(error)
 
-                onClose()
-            } catch (error) {
-                console.error(error)
-
-                showMessage(
-                    "Erro ao excluir chamado",
-                    "error"
-                )
-            }
+            showMessage(
+                "Erro ao excluir chamado",
+                "error"
+            )
         }
+    }
 
     const handleAddComment =
         async () => {
@@ -349,7 +344,7 @@ const TaskModal = ({
                                     ? "Desarquivar"
                                     : "Arquivar"
                             }
-                            className="text-gray-400 transition hover:text-blue-600 disabled:opacity-50"
+                            className="text-gray-400 transition hover:text-[#004995] disabled:opacity-50"
                         >
                             {task.isArchived ? (
                                 <MdUnarchive
@@ -401,7 +396,7 @@ const TaskModal = ({
                             }
                             className={`pb-2 capitalize transition
                             ${tab === item
-                                    ? "border-b-2 border-blue-600 font-bold"
+                                    ? "border-b-2 border-[#004995] font-bold text-[#004995]"
                                     : "text-gray-500"
                                 }`}
                         >
@@ -458,14 +453,14 @@ const TaskModal = ({
                                     value={newComment}
                                     onChange={(e) => setNewComment(e.target.value)}
                                     placeholder="Escreva um comentário..."
-                                    className="w-full rounded border p-2 outline-none focus:border-blue-500"
+                                    className="w-full rounded border p-2 outline-none focus:border-[#004995] focus:ring-2 focus:ring-[#004995]/10"
                                 />
 
                                 <button
                                     type="button"
                                     disabled={addComment.isPending}
                                     onClick={handleAddComment}
-                                    className="mt-2 rounded bg-blue-600 px-3 py-1 text-white transition hover:bg-blue-700 disabled:opacity-50"
+                                    className="mt-2 rounded bg-[#004995] px-3 py-1 text-white transition hover:bg-[#003570] disabled:opacity-50"
                                 >
                                     {addComment.isPending ? "Comentando..." : "Comentar"}
                                 </button>
@@ -523,9 +518,9 @@ const TaskModal = ({
                     "anexos" &&
                     task.anexo && (
                         <div className="space-y-4">
-                            <div className="flex items-center justify-between rounded-xl bg-blue-50 p-4 border border-blue-100">
+                            <div className="flex items-center justify-between rounded-xl bg-[#004995]/5 p-4 border border-[#004995]/10">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-blue-600 rounded-lg text-white">
+                                    <div className="p-2 bg-[#004995] rounded-lg text-white">
                                         <MdAttachFile
                                             size={
                                                 20
@@ -554,7 +549,7 @@ const TaskModal = ({
                                             task.anexo!
                                         )
                                     }
-                                    className="flex items-center gap-2 bg-white text-blue-600 border border-blue-200 px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-50 transition-colors shadow-sm"
+                                    className="flex items-center gap-2 bg-white text-[#004995] border border-[#004995]/20 px-4 py-2 rounded-xl text-sm font-bold hover:bg-[#004995]/5 transition-colors shadow-sm"
                                 >
                                     <MdFileDownload
                                         size={
@@ -594,6 +589,61 @@ const TaskModal = ({
                         </div>
                     )}
             </div>
+
+            {confirmAction && (
+                <div 
+                    onClick={(e) => e.stopPropagation()} 
+                    className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200"
+                >
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform animate-in zoom-in-95 duration-200">
+                        {/* Header */}
+                        <div className={`px-6 py-4 flex items-center justify-between text-white ${confirmAction === 'delete' ? 'bg-red-600' : 'bg-[#004995]'}`}>
+                            <div className="flex items-center gap-2">
+                                <MdWarning size={24} className="text-white" />
+                                <h3 className="font-bold text-lg text-white">
+                                    {confirmAction === 'delete' ? 'Confirmar Exclusão' : (task.isArchived ? 'Confirmar Desarquivamento' : 'Confirmar Arquivamento')}
+                                </h3>
+                            </div>
+                            <button onClick={() => setConfirmAction(null)} className="text-white/80 hover:text-white transition-colors">
+                                <MdClose size={24} />
+                            </button>
+                        </div>
+
+                        {/* Content */}
+                        <div className="p-8 text-center">
+                            <div className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full mb-4 ${confirmAction === 'delete' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-[#004995]'}`}>
+                                {confirmAction === 'delete' ? <MdDelete size={40} /> : (task.isArchived ? <MdUnarchive size={40} /> : <MdArchive size={40} />)}
+                            </div>
+                            <h4 className="text-xl font-bold text-gray-900 mb-2">
+                                {confirmAction === 'delete' ? 'Excluir Chamado?' : (task.isArchived ? 'Desarquivar Chamado?' : 'Arquivar Chamado?')}
+                            </h4>
+                            <p className="text-gray-500 text-sm leading-relaxed">
+                                {confirmAction === 'delete' 
+                                    ? `Tem certeza que deseja remover permanentemente o chamado "${task.titulo}"? Esta ação não pode ser desfeita.`
+                                    : `Deseja realmente ${task.isArchived ? 'desarquivar' : 'arquivar'} o chamado "${task.titulo}"?`
+                                }
+                            </p>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="bg-gray-50 px-6 py-4 flex flex-col sm:flex-row gap-3 justify-end">
+                            <button
+                                onClick={() => setConfirmAction(null)}
+                                className="px-6 py-2.5 rounded-xl text-gray-600 font-medium hover:bg-gray-200 transition-colors border border-gray-200"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                onClick={confirmAction === 'delete' ? executeDelete : executeArchive}
+                                className={`px-6 py-2.5 rounded-xl text-white font-medium transition-all shadow-lg flex items-center justify-center gap-2 ${confirmAction === 'delete' ? 'bg-red-600 hover:bg-red-700 shadow-red-200' : 'bg-[#004995] hover:bg-[#003c7a] shadow-blue-200'}`}
+                            >
+                                {confirmAction === 'delete' ? <MdDelete size={20} /> : (task.isArchived ? <MdUnarchive size={20} /> : <MdArchive size={20} />)}
+                                Sim, Confirmar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

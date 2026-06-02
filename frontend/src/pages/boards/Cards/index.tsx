@@ -110,7 +110,7 @@ const Card = ({ columnId, task, onOpen }: TaskProps) => {
     >
       <div
         className={`group relative flex overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ${prio.border} ${prio.hoverBg}
-          ${isDragging ? "shadow-xl border-[#1e3988]/30 rotate-1 scale-105 ring-2 ring-[#1e3988]/20" : ""}`}
+          ${isDragging ? "shadow-xl border-[#004995]/30 rotate-1 scale-105 ring-2 ring-[#004995]/20" : ""}`}
       >
         {/* Priority left-bar with glow */}
         <div className={`relative w-1.5 shrink-0 rounded-l-2xl ${prio.bar}`}>
@@ -154,7 +154,7 @@ const Card = ({ columnId, task, onOpen }: TaskProps) => {
           {/* Category chip (if present) */}
           {task.category?.descricao && (
             <span 
-              className="inline-block w-fit rounded-lg bg-[#1e3988]/5 px-3 py-1 text-[10px] font-semibold text-[#1e3988] truncate max-w-full border border-[#1e3988]/10"
+              className="inline-block w-fit rounded-lg bg-[#004995]/5 px-3 py-1 text-[10px] font-semibold text-[#004995] truncate max-w-full border border-[#004995]/10"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {task.category.descricao}
@@ -181,7 +181,7 @@ const Card = ({ columnId, task, onOpen }: TaskProps) => {
               {/* Open button */}
               <button
                 onClick={() => onOpen?.(task)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-[#1e3988] hover:text-white transition-all duration-200"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-[#004995] hover:text-white transition-all duration-200"
                 title="Abrir chamado"
               >
                 <MdOutlineFileOpen size={16} />

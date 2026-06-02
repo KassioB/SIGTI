@@ -82,7 +82,7 @@ const RequesterModal = ({ isOpen, onClose, onSuccess }: Props) => {
                         </label>
                         <input
                             {...register("nome", { required: "Campo obrigatório" })}
-                            className="w-full p-2 border border-gray-300 rounded-md focus:border-blue-500 focus:outline-none"
+                            className="w-full p-2 border border-slate-200 rounded-xl focus:border-[#004995] focus:outline-none focus:ring-2 focus:ring-[#004995]/10"
                             placeholder="Nome completo"
                         />
                         {errors.nome && (
@@ -96,7 +96,7 @@ const RequesterModal = ({ isOpen, onClose, onSuccess }: Props) => {
                         </label>
                         <input
                             {...register("cargo", { required: "Campo obrigatório" })}
-                            className="w-full p-2 border border-gray-300 rounded-md focus:border-blue-500 focus:outline-none"
+                            className="w-full p-2 border border-slate-200 rounded-xl focus:border-[#004995] focus:outline-none focus:ring-2 focus:ring-[#004995]/10"
                             placeholder="Ex: Gerente, Analista"
                         />
                         {errors.cargo && (
@@ -111,7 +111,7 @@ const RequesterModal = ({ isOpen, onClose, onSuccess }: Props) => {
                             </label>
                             <input
                                 {...register("unidade", { required: "Campo obrigatório" })}
-                                className="w-full p-2 border border-gray-300 rounded-md focus:border-blue-500 focus:outline-none"
+                                className="w-full p-2 border border-slate-200 rounded-xl focus:border-[#004995] focus:outline-none focus:ring-2 focus:ring-[#004995]/10"
                                 placeholder="Unidade"
                             />
                             {errors.unidade && (
@@ -124,7 +124,7 @@ const RequesterModal = ({ isOpen, onClose, onSuccess }: Props) => {
                             </label>
                             <input
                                 {...register("setor", { required: "Campo obrigatório" })}
-                                className="w-full p-2 border border-gray-300 rounded-md focus:border-blue-500 focus:outline-none"
+                                className="w-full p-2 border border-slate-200 rounded-xl focus:border-[#004995] focus:outline-none focus:ring-2 focus:ring-[#004995]/10"
                                 placeholder="Setor"
                             />
                             {errors.setor && (
@@ -144,7 +144,7 @@ const RequesterModal = ({ isOpen, onClose, onSuccess }: Props) => {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 disabled:opacity-50"
+                            className="flex-1 px-4 py-2 bg-[#004995] text-white font-bold rounded-xl hover:bg-[#003570] disabled:opacity-50"
                         >
                             {isSubmitting ? "Cadastrando..." : "Salvar"}
                         </button>

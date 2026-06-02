@@ -9,9 +9,9 @@ interface ActiveChartsProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  'Para Fazer': '#2563eb',
-  'Em Andamento': '#f59e0b',
-  'Aguardando Cliente': '#8b5cf6',
+  'Para Fazer': '#eab308',
+  'Em Andamento': '#004995',
+  'Aguardando Cliente': '#10b981',
 };
 
 function PieChart({ data, colors }: { data: ChartData[]; colors: Record<string, string> }) {
@@ -48,18 +48,29 @@ function BarChart({ data, color }: { data: { name: string; value: number }[]; co
   const maxValue = Math.max(...data.map(d => d.value), 1);
   return (
     <div className="space-y-3">
-      {data.map((item) => (
-        <div key={item.name} className="flex items-center gap-3">
-          <span className="text-xs text-gray-600 w-20 truncate">{item.name}</span>
-          <div className="flex-1 h-6 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${(item.value / maxValue) * 100}%`, backgroundColor: color }}
-            />
+      {data.map((item) => {
+        const lowercaseName = item.name.toLowerCase();
+        let barColor = color;
+        if (lowercaseName.includes('alta') || lowercaseName.includes('crít') || lowercaseName.includes('crit')) {
+          barColor = '#ef4444';
+        } else if (lowercaseName.includes('méd') || lowercaseName.includes('med')) {
+          barColor = '#f97316';
+        } else if (lowercaseName.includes('baix')) {
+          barColor = '#eab308';
+        }
+        return (
+          <div key={item.name} className="flex items-center gap-3">
+            <span className="text-xs text-gray-600 w-20 truncate">{item.name}</span>
+            <div className="flex-1 h-6 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${(item.value / maxValue) * 100}%`, backgroundColor: barColor }}
+              />
+            </div>
+            <span className="text-xs text-gray-500 w-8 text-right">{item.value}</span>
           </div>
-          <span className="text-xs text-gray-500 w-8 text-right">{item.value}</span>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -87,13 +98,13 @@ export function ActiveCharts({ status, priority, category, department, isLoading
 
       <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Prioridade (em aberto)</h3>
-        <BarChart data={priority} color="#6366f1" />
+        <BarChart data={priority} color="#004995" />
       </div>
 
       {category.length > 0 && (
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Categoria (em aberto)</h3>
-          <BarChart data={category.slice(0, 6)} color="#6366f1" />
+          <BarChart data={category.slice(0, 6)} color="#0fb6cf" />
         </div>
       )}
 
