@@ -65,7 +65,6 @@ export const getTickets = async (req: Request, res: Response) => {
         history: true,
         category: true,
         equipment: true,
-        requester: true,
       },
     });
     res.json(tickets);

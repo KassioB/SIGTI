@@ -5,11 +5,9 @@ export default defineConfig({
   plugins: [react()],
 
   server: {
-    host: true,
-
     proxy: {
       "/api": {
-        target: process.env.BACKEND_PROXY_TARGET || "http://localhost:3001",
+        target: "http://localhost:3001",
         changeOrigin: true,
       },
     },

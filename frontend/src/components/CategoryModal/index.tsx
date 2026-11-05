@@ -79,7 +79,7 @@ const CategoryModal = ({ isOpen, onClose, onSuccess }: Props) => {
                         </label>
                         <input
                             {...register("descricao", { required: "Campo obrigatório" })}
-                            className="w-full p-2 border border-slate-200 rounded-xl focus:border-[#004995] focus:outline-none focus:ring-2 focus:ring-[#004995]/10"
+                            className="w-full p-2 border border-slate-200 rounded-xl focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
                             placeholder="Ex: Suporte de Software, Manutenção de Hardware"
                         />
                         {errors.descricao && (
@@ -98,7 +98,7 @@ const CategoryModal = ({ isOpen, onClose, onSuccess }: Props) => {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-[#004995] text-white font-bold rounded-xl hover:bg-[#003570] disabled:opacity-50"
+                            className="flex-1 px-4 py-2 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark disabled:opacity-50"
                         >
                             {isSubmitting ? "Cadastrando..." : "Salvar"}
                         </button>

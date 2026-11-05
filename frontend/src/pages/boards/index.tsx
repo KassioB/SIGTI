@@ -60,11 +60,11 @@ const COLUMN_CONFIG: Record<string, {
   },
   pending: {
     label: "Em Andamento",
-    gradient: "from-[#003570] to-[#004995]",
-    border: "border-[#004995]",
+    gradient: "from-primary-dark to-primary",
+    border: "border-primary",
     badge: "bg-white/20 text-white",
     icon: <HiOutlineClock size={16} />,
-    emptyIcon: <HiOutlineClock size={32} className="text-[#004995]/40" />,
+    emptyIcon: <HiOutlineClock size={32} className="text-primary/40" />,
     emptyMsg: "Nenhum chamado em andamento",
   },
   todo: {
@@ -86,7 +86,7 @@ const SORT_OPTIONS = [
   { value: "priority-asc",   label: "Menor prioridade" },
 ]
 
-const priorityScore: Record<string, number> = { Crítica: 4, Alta: 3, Média: 2, Media: 2, Baixa: 1 }
+const priorityScore: Record<string, number> = { Crítica: 4, Alta: 3, Média: 2, Baixa: 1 }
 
 // ─── Loading Skeleton ─────────────────────────────────────────────────────────
 const CardSkeleton = () => (
@@ -135,10 +135,7 @@ const Boards = () => {
     let filtered = [...tickets]
 
     if (filterPriority !== "Todos") {
-      filtered = filtered.filter(t =>
-        t.prioridade === filterPriority ||
-        (filterPriority === "Média" && t.prioridade === "Media")
-      )
+      filtered = filtered.filter(t => t.prioridade === filterPriority)
     }
 
     if (search.trim()) {
@@ -222,7 +219,7 @@ const Boards = () => {
         <div className="flex-shrink-0 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 px-4 md:px-8 pt-5 md:pt-7 pb-4 md:pb-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#004995] to-[#0fb6cf] shadow-lg shadow-[#0fb6cf]/20 group-hover:scale-105 transition-transform">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-accent/20 group-hover:scale-105 transition-transform">
                 <MdOutlineViewKanban className="text-white" size={22} />
               </div>
               <div>
@@ -240,9 +237,9 @@ const Boards = () => {
 
             {/* Total badge */}
             {!isLoading && (
-              <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#004995]/5 to-[#0fb6cf]/5 px-5 py-3 border border-[#004995]/10">
+              <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-primary/5 to-accent/5 px-5 py-3 border border-primary/10">
                 <span 
-                  className="text-3xl font-bold text-[#004995]"
+                  className="text-3xl font-bold text-primary"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   {totalVisible}
@@ -260,13 +257,13 @@ const Boards = () => {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px] max-w-xs group">
-              <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#004995] transition-colors" size={18} />
+              <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={18} />
               <input
                 type="text"
                 placeholder="Buscar chamado..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:border-[#004995] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#004995]/10 transition-all duration-200"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all duration-200"
               />
             </div>
 
@@ -302,7 +299,7 @@ const Boards = () => {
               <select
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-3 pr-10 text-xs font-semibold text-slate-700 focus:border-[#004995] focus:outline-none focus:ring-4 focus:ring-[#004995]/10 transition appearance-none cursor-pointer"
+                className="rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-3 pr-10 text-xs font-semibold text-slate-700 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition appearance-none cursor-pointer"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 {SORT_OPTIONS.map(o => (

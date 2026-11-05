@@ -126,7 +126,7 @@ const Archive = () => {
       refetch()
       
       showMessage(`${selectedTickets.length} chamado(s) restaurado(s) com sucesso!`, 'success')
-    } catch (error) {
+    } catch {
       showMessage('Erro ao restaurar chamados. Tente novamente.', 'error')
     } finally {
       setIsRestoring(false)
@@ -151,7 +151,7 @@ const Archive = () => {
       refetch()
 
       showMessage(`${selectedTickets.length} chamado(s) excluído(s) com sucesso!`, 'success')
-    } catch (error) {
+    } catch {
       showMessage('Erro ao excluir chamados. Tente novamente.', 'error')
     } finally {
       setIsDeleting(false)
@@ -162,7 +162,7 @@ const Archive = () => {
     if (prioridade === 'Alta' || prioridade === 'Crítica') {
       return 'bg-rose-50 text-rose-700 border-rose-200'
     }
-    if (prioridade === 'Media' || prioridade === 'Média') {
+    if (prioridade === 'Média') {
       return 'bg-amber-50 text-amber-700 border-amber-200'
     }
     return 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -174,7 +174,7 @@ const Archive = () => {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#004995] to-[#0fb6cf] flex items-center justify-center shadow-lg shadow-[#0fb6cf]/20">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-accent/20">
               <HiOutlineArchiveBox className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -199,14 +199,14 @@ const Archive = () => {
             {/* Search */}
             <div className="relative flex-1 max-w-md group">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <MdSearch className="h-5 w-5 text-slate-400 group-focus-within:text-[#004995] transition-colors" />
+                <MdSearch className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors" />
               </div>
               <input
                 type="text"
                 value={searchTerm}
                 placeholder="Buscar por título, protocolo ou solicitante..."
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="block w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-[#004995]/10 focus:border-[#004995] focus:bg-white transition-all duration-200"
+                className="block w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white transition-all duration-200"
               />
             </div>
 
@@ -221,7 +221,7 @@ const Archive = () => {
 
               {selectedTickets.length > 0 && (
                 <div className="flex items-center gap-3 pl-5 border-l border-slate-200">
-                  <span className="text-xs font-semibold text-slate-600 bg-[#004995]/5 px-3 py-1.5 rounded-lg border border-[#004995]/10">
+                  <span className="text-xs font-semibold text-slate-600 bg-primary/5 px-3 py-1.5 rounded-lg border border-primary/10">
                     {selectedTickets.length} selecionado{selectedTickets.length > 1 ? 's' : ''}
                   </span>
                   <Tooltip content="Restaurar chamados selecionados para o backlog">
@@ -289,7 +289,7 @@ const Archive = () => {
                         type="checkbox"
                         checked={isSelectAll && filteredTickets.length > 0}
                         onChange={handleSelectAll}
-                        className="h-4 w-4 rounded border-slate-300 text-[#004995] focus:ring-[#004995]/20"
+                        className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/20"
                       />
                     </th>
                     {[
@@ -322,7 +322,7 @@ const Archive = () => {
                           type="checkbox"
                           checked={selectedTickets.includes(ticket.id)}
                           onChange={(e) => handleTicketSelect(ticket.id, e)}
-                          className="h-4 w-4 rounded border-slate-300 text-[#004995] focus:ring-[#004995]/20"
+                          className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/20"
                         />
                       </td>
                       <td className="px-4 py-4 text-sm text-slate-500 whitespace-nowrap font-medium">
@@ -406,7 +406,7 @@ const Archive = () => {
                         onClick={() => setCurrentPage(pageNum)}
                         className={`w-8 h-8 text-sm font-semibold rounded-lg transition-colors ${
                           currentPage === pageNum
-                            ? 'bg-[#004995] text-white'
+                            ? 'bg-primary text-white'
                             : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >

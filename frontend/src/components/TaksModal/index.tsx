@@ -147,9 +147,6 @@ const TaskModal = ({
                 case "Média":
                     return "bg-[#f0b100]"
 
-                case "Media":
-                    return "bg-[#f0b100]"
-
                 default:
                     return "bg-[#00c950]"
             }
@@ -344,7 +341,7 @@ const TaskModal = ({
                                     ? "Desarquivar"
                                     : "Arquivar"
                             }
-                            className="text-gray-400 transition hover:text-[#004995] disabled:opacity-50"
+                            className="text-gray-400 transition hover:text-primary disabled:opacity-50"
                         >
                             {task.isArchived ? (
                                 <MdUnarchive
@@ -396,7 +393,7 @@ const TaskModal = ({
                             }
                             className={`pb-2 capitalize transition
                             ${tab === item
-                                    ? "border-b-2 border-[#004995] font-bold text-[#004995]"
+                                    ? "border-b-2 border-primary font-bold text-primary"
                                     : "text-gray-500"
                                 }`}
                         >
@@ -453,14 +450,14 @@ const TaskModal = ({
                                     value={newComment}
                                     onChange={(e) => setNewComment(e.target.value)}
                                     placeholder="Escreva um comentário..."
-                                    className="w-full rounded border p-2 outline-none focus:border-[#004995] focus:ring-2 focus:ring-[#004995]/10"
+                                    className="w-full rounded border p-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
                                 />
 
                                 <button
                                     type="button"
                                     disabled={addComment.isPending}
                                     onClick={handleAddComment}
-                                    className="mt-2 rounded bg-[#004995] px-3 py-1 text-white transition hover:bg-[#003570] disabled:opacity-50"
+                                    className="mt-2 rounded bg-primary px-3 py-1 text-white transition hover:bg-primary-dark disabled:opacity-50"
                                 >
                                     {addComment.isPending ? "Comentando..." : "Comentar"}
                                 </button>
@@ -518,9 +515,9 @@ const TaskModal = ({
                     "anexos" &&
                     task.anexo && (
                         <div className="space-y-4">
-                            <div className="flex items-center justify-between rounded-xl bg-[#004995]/5 p-4 border border-[#004995]/10">
+                            <div className="flex items-center justify-between rounded-xl bg-primary/5 p-4 border border-primary/10">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-[#004995] rounded-lg text-white">
+                                    <div className="p-2 bg-primary rounded-lg text-white">
                                         <MdAttachFile
                                             size={
                                                 20
@@ -549,7 +546,7 @@ const TaskModal = ({
                                             task.anexo!
                                         )
                                     }
-                                    className="flex items-center gap-2 bg-white text-[#004995] border border-[#004995]/20 px-4 py-2 rounded-xl text-sm font-bold hover:bg-[#004995]/5 transition-colors shadow-sm"
+                                    className="flex items-center gap-2 bg-white text-primary border border-primary/20 px-4 py-2 rounded-xl text-sm font-bold hover:bg-primary/5 transition-colors shadow-sm"
                                 >
                                     <MdFileDownload
                                         size={
@@ -597,7 +594,7 @@ const TaskModal = ({
                 >
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform animate-in zoom-in-95 duration-200">
                         {/* Header */}
-                        <div className={`px-6 py-4 flex items-center justify-between text-white ${confirmAction === 'delete' ? 'bg-red-600' : 'bg-[#004995]'}`}>
+                        <div className={`px-6 py-4 flex items-center justify-between text-white ${confirmAction === 'delete' ? 'bg-red-600' : 'bg-primary'}`}>
                             <div className="flex items-center gap-2">
                                 <MdWarning size={24} className="text-white" />
                                 <h3 className="font-bold text-lg text-white">
@@ -611,7 +608,7 @@ const TaskModal = ({
 
                         {/* Content */}
                         <div className="p-8 text-center">
-                            <div className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full mb-4 ${confirmAction === 'delete' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-[#004995]'}`}>
+                            <div className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full mb-4 ${confirmAction === 'delete' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-primary'}`}>
                                 {confirmAction === 'delete' ? <MdDelete size={40} /> : (task.isArchived ? <MdUnarchive size={40} /> : <MdArchive size={40} />)}
                             </div>
                             <h4 className="text-xl font-bold text-gray-900 mb-2">
@@ -635,7 +632,7 @@ const TaskModal = ({
                             </button>
                             <button
                                 onClick={confirmAction === 'delete' ? executeDelete : executeArchive}
-                                className={`px-6 py-2.5 rounded-xl text-white font-medium transition-all shadow-lg flex items-center justify-center gap-2 ${confirmAction === 'delete' ? 'bg-red-600 hover:bg-red-700 shadow-red-200' : 'bg-[#004995] hover:bg-[#003c7a] shadow-blue-200'}`}
+                                className={`px-6 py-2.5 rounded-xl text-white font-medium transition-all shadow-lg flex items-center justify-center gap-2 ${confirmAction === 'delete' ? 'bg-red-600 hover:bg-red-700 shadow-red-200' : 'bg-primary hover:bg-primary-dark shadow-blue-200'}`}
                             >
                                 {confirmAction === 'delete' ? <MdDelete size={20} /> : (task.isArchived ? <MdUnarchive size={20} /> : <MdArchive size={20} />)}
                                 Sim, Confirmar

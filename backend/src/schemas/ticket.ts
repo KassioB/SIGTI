@@ -15,5 +15,10 @@ export const createTicketSchema = z.object({
 
 export const updateTicketSchema = z.object({
   status: z.string().min(1, 'Status é obrigatório'),
-  tecnico: z.string().optional(),
+  history: z.object({
+    from: z.string(),
+    to: z.string(),
+    user: z.string(),
+    date: z.iso.datetime(),
+  }).optional(),
 });

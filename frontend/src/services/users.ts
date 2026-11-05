@@ -1,7 +1,7 @@
 import api from './api';
 import type { UserT } from '../types';
 
-export const getUsers = async (params?: { nome?: string; departamento?: string; cargo?: string }) => {
+export const getUsers = async (params: { nome: string }) => {
   const response = await api.get<UserT[]>('/users', { params });
   return response.data;
 };

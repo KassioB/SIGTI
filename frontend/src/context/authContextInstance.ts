@@ -1,7 +1,7 @@
 import { createContext } from "react";
 import { type UserData, type Setor, type LoginCredentials } from "../services/auth";
 
-export type AuthContextType = {
+type AuthContextType = {
   user: UserData | null;
   loading: boolean;
   isAuthenticated: boolean;

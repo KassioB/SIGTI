@@ -1,366 +1,240 @@
-import { useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  HiOutlineFire,
-  HiOutlineChartPie,
-  HiOutlineCube,
-  HiOutlinePresentationChartLine,
-  HiOutlineSparkles
+  HiOutlineInboxStack,
+  HiOutlineExclamationTriangle,
+  HiOutlineClock,
+  HiOutlineChatBubbleLeftRight,
+  HiOutlinePlusCircle,
+  HiOutlineCheckCircle,
+  HiOutlineBolt,
+  HiOutlineShieldCheck,
 } from 'react-icons/hi2';
-import { HiOutlineTrendingUp } from 'react-icons/hi';
-import { MdDashboard } from 'react-icons/md';
 
 import { dashboardService } from '../../services/dashboard';
 import { useDateRange } from '../../hooks/useDateRange';
 import { DateRangePicker } from '../../components/DateRangePicker';
+import { SkeletonKpiCard, SkeletonChart } from '../../components/Skeleton';
 
-import { ActiveOverview } from './components/ActiveOverview';
-import { KpiCards } from './components/KpiCards';
-import { DashboardCharts } from './components/DashboardCharts';
-import { PriorityAlerts } from './components/PriorityAlerts';
-import { AverageResolutionTimeCard } from './components/AverageResolutionTimeCard';
-import { SLAComplianceIndicator } from './components/SLAComplianceIndicator';
-import { TechnicianDistributionChart } from './components/TechnicianDistributionChart';
-import { CreationVsResolutionCard } from './components/CreationVsResolutionCard';
-import { AvgFirstResponseTimeCard } from './components/AvgFirstResponseTimeCard';
-import { OverdueTicketsCard } from './components/OverdueTicketsCard';
-import { AvgTimeByStatusChart } from './components/AvgTimeByStatusChart';
-import { ResolutionByCategoryChart } from './components/ResolutionByCategoryChart';
-import { EquipmentIssuesChart } from './components/EquipmentIssuesChart';
-import { CategoryTrendChart } from './components/CategoryTrendChart';
-import { CategoryByUnitChart } from './components/CategoryByUnitChart';
+import { computeDelta, formatDayMonth, formatDuration } from './format';
+import { Panel } from './components/Panel';
+import { StatTile } from './components/StatTile';
+import { AttentionList } from './components/AttentionList';
+import { PriorityTable } from './components/PriorityTable';
+import { StatusBreakdown } from './components/StatusBreakdown';
+import { AgingChart } from './components/AgingChart';
+import { TrendChart } from './components/TrendChart';
+import { RankedBars } from './components/RankedBars';
 
-type TabId = 'em-aberto' | 'geral' | 'operacional' | 'analises' | 'avancado';
-
-interface Tab {
-  id: TabId;
-  label: string;
-  icon: React.ReactNode;
-  description: string;
+function SectionHeading({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
+  return (
+    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 className="font-display text-lg font-bold text-slate-900">{title}</h2>
+        <p className="text-sm text-slate-500">{description}</p>
+      </div>
+      {children}
+    </div>
+  );
 }
 
-const tabs: Tab[] = [
-  {
-    id: 'em-aberto',
-    label: 'Em Aberto',
-    icon: <HiOutlineFire className="w-5 h-5" />,
-    description: 'Indicadores dos chamados ativos'
-  },
-  {
-    id: 'geral',
-    label: 'Geral',
-    icon: <HiOutlineChartPie className="w-5 h-5" />,
-    description: 'Visão histórica dos indicadores'
-  },
-  {
-    id: 'operacional',
-    label: 'Operacional',
-    icon: <HiOutlineCube className="w-5 h-5" />,
-    description: 'Performance e eficiência (histórico)'
-  },
-  {
-    id: 'analises',
-    label: 'Análises',
-    icon: <HiOutlinePresentationChartLine className="w-5 h-5" />,
-    description: 'Distribuição e categorização (histórico)'
-  },
-  {
-    id: 'avancado',
-    label: 'Avançado',
-    icon: <HiOutlineSparkles className="w-5 h-5" />,
-    description: 'Indicadores especializados (histórico)'
-  },
-];
-
 const Dashboard = () => {
-  const [activeTab, setActiveTab] = useState<TabId>('em-aberto');
-  const [isVisible, setIsVisible] = useState(false);
   const { dateRange, selectedPreset, setPreset, setCustomDates, queryParams } = useDateRange('30days');
 
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
-  const { data: kpis, isLoading: kpisLoading } = useQuery({
-    queryKey: ['dashboard-kpis', queryParams],
-    queryFn: () => dashboardService.getKPIs(queryParams).then(res => res.data),
-    refetchInterval: 10000,
+  const { data, isLoading, isError, dataUpdatedAt } = useQuery({
+    queryKey: ['dashboard-summary', queryParams],
+    queryFn: () => dashboardService.getSummary(queryParams).then((res) => res.data),
+    refetchInterval: 30000,
+    placeholderData: (previous) => previous,
   });
 
-  const { data: charts, isLoading: chartsLoading } = useQuery({
-    queryKey: ['dashboard-charts', queryParams],
-    queryFn: () => dashboardService.getCharts(queryParams).then(res => res.data),
-    refetchInterval: 10000,
-  });
-
-  const { data: evolution, isLoading: evolutionLoading } = useQuery({
-    queryKey: ['dashboard-evolution'],
-    queryFn: () => dashboardService.getEvolution({ days: '7' }).then(res => res.data),
-    refetchInterval: 10000,
-  });
-
-  const { data: alerts, isLoading: alertsLoading } = useQuery({
-    queryKey: ['dashboard-alerts', queryParams],
-    queryFn: () => dashboardService.getAlerts(queryParams).then(res => res.data),
-    refetchInterval: 10000,
-  });
-
-  const isLoading = kpisLoading || chartsLoading || evolutionLoading || alertsLoading;
-
-  const renderTabContent = () => {
-    switch (activeTab) {
-      case 'em-aberto':
-        return <ActiveOverview queryParams={queryParams} />;
-
-      case 'geral':
-        return (
-          <div className="space-y-8">
-            <KpiCards data={kpis || null} isLoading={kpisLoading} />
-            <div className="grid grid-cols-1 gap-6">
-              <CreationVsResolutionCard isLoading={kpisLoading} queryParams={queryParams} />
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <AverageResolutionTimeCard isLoading={kpisLoading} queryParams={queryParams} />
-              <SLAComplianceIndicator isLoading={kpisLoading} queryParams={queryParams} />
-            </div>
-            <DashboardCharts
-              charts={charts || null}
-              evolution={evolution || null}
-              isLoading={chartsLoading || evolutionLoading}
-            />
-          </div>
-        );
-
-      case 'operacional':
-        return (
-          <div className="space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <AverageResolutionTimeCard isLoading={kpisLoading} queryParams={queryParams} />
-              <AvgFirstResponseTimeCard isLoading={kpisLoading} queryParams={queryParams} />
-              <SLAComplianceIndicator isLoading={kpisLoading} queryParams={queryParams} />
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <OverdueTicketsCard isLoading={kpisLoading} queryParams={queryParams} />
-              <PriorityAlerts tickets={alerts || []} isLoading={alertsLoading} />
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <AvgTimeByStatusChart isLoading={kpisLoading} queryParams={queryParams} />
-              <ResolutionByCategoryChart isLoading={kpisLoading} queryParams={queryParams} />
-            </div>
-          </div>
-        );
-
-      case 'analises':
-        return (
-          <div className="space-y-8">
-            <DashboardCharts
-              charts={charts || null}
-              evolution={evolution || null}
-              isLoading={chartsLoading || evolutionLoading}
-            />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="relative bg-white rounded-2xl p-6 border border-slate-200 shadow-sm overflow-hidden">
-
-                <h3 className="text-lg font-semibold text-slate-800 mb-6 flex items-center gap-2">
-                  <span className="w-1 h-6 bg-indigo-500 rounded-full" />
-                  Por Unidade
-                </h3>
-                {charts?.unit && charts.unit.length > 0 ? (
-                  <div className="space-y-4">
-                    {charts.unit.slice(0, 8).map((item) => (
-                      <div key={item.name} className="group">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-medium text-slate-700">{item.name}</span>
-                          <span className="text-xs text-slate-500">{item.value}</span>
-                        </div>
-                        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-[#004995] rounded-full transition-all duration-700 ease-out group-hover:bg-[#003570]"
-                            style={{ width: `${(item.value / Math.max(...charts.unit.map(u => u.value))) * 100}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 text-slate-400">Sem dados disponíveis</div>
-                )}
-              </div>
-              <div className="relative bg-white rounded-2xl p-6 border border-slate-200 shadow-sm overflow-hidden">
-
-                <h3 className="text-lg font-semibold text-slate-800 mb-6 flex items-center gap-2">
-                  <span className="w-1 h-6 bg-emerald-500 rounded-full" />
-                  Por Setor
-                </h3>
-                {charts?.department && charts.department.length > 0 ? (
-                  <div className="space-y-4">
-                    {charts.department.slice(0, 8).map((item) => (
-                      <div key={item.name} className="group">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-medium text-slate-700">{item.name}</span>
-                          <span className="text-xs text-slate-500">{item.value}</span>
-                        </div>
-                        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-600 rounded-full transition-all duration-700 ease-out group-hover:bg-emerald-500"
-                            style={{ width: `${(item.value / Math.max(...charts.department.map(d => d.value))) * 100}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 text-slate-400">Sem dados disponíveis</div>
-                )}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <EquipmentIssuesChart isLoading={chartsLoading} queryParams={queryParams} />
-              <CategoryTrendChart isLoading={chartsLoading} queryParams={queryParams} />
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
-              <CategoryByUnitChart isLoading={chartsLoading} queryParams={queryParams} />
-            </div>
-          </div>
-        );
-
-      case 'avancado':
-        return (
-          <div className="space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <TechnicianDistributionChart isLoading={kpisLoading} queryParams={queryParams} />
-              <AverageResolutionTimeCard isLoading={kpisLoading} queryParams={queryParams} />
-            </div>
-            <div className="grid grid-cols-1 gap-6">
-              <OverdueTicketsCard isLoading={kpisLoading} queryParams={queryParams} />
-            </div>
-            <DashboardCharts
-              charts={charts || null}
-              evolution={evolution || null}
-              isLoading={chartsLoading || evolutionLoading}
-            />
-          </div>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  const activeTabData = tabs.find(t => t.id === activeTab);
+  const snapshot = data?.snapshot;
+  const period = data?.period;
+  const cur = period?.current;
+  const prev = period?.previous;
 
   return (
-    <div className="min-h-screen bg-slate-50/50">
-      {/* Background Pattern */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden left-[80px]">
-      </div>
-
-      {/* Header */}
-      <div className="relative bg-white/80 backdrop-blur-xl border-b border-slate-200/50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-5">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#004995] to-[#0fb6cf] flex items-center justify-center shadow-lg shadow-[#0fb6cf]/20 group-hover:scale-105 transition-transform">
-                <MdDashboard className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1
-                  className="text-2xl font-bold text-slate-800 tracking-tight"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  Dashboard Analítico
-                </h1>
-                <p className="text-sm text-slate-500 font-medium">
-                  Visão completa dos indicadores de TI
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <DateRangePicker
-                dateRange={dateRange}
-                selectedPreset={selectedPreset}
-                onPresetChange={setPreset}
-                onCustomDateChange={setCustomDates}
-              />
-            </div>
-          </div>
+    <div className="min-h-full">
+      <header className="border-b border-slate-200 bg-white/80 backdrop-blur-xl">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900">Painel</h1>
+          <p className="text-sm text-slate-500">Situação da fila de atendimento e desempenho da equipe</p>
         </div>
-      </div>
+      </header>
 
-      {/* Tabs */}
-      <div className="relative bg-white/60 backdrop-blur-sm border-b border-slate-200/50">
-        <div className="max-w-7xl mx-auto px-6">
-          <nav className="flex gap-1 -mb-px overflow-x-auto">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`group relative flex items-center gap-3 px-5 py-4 text-sm font-semibold transition-all duration-300 whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'text-[#004995]'
-                    : 'text-slate-400 hover:text-slate-600'
-                }`}
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
-                <span className={`transition-colors duration-300 ${
-                  activeTab === tab.id ? 'text-[#004995]' : 'text-slate-400 group-hover:text-slate-600'
-                }`}>
-                  {tab.icon}
-                </span>
-                <span>{tab.label}</span>
-                {activeTab === tab.id && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#004995] rounded-full" />
-                )}
-              </button>
-            ))}
-          </nav>
-        </div>
-      </div>
-
-      {/* Tab Content */}
-      <div className="relative max-w-7xl mx-auto px-6 py-8">
-        {/* Tab Description */}
-        <div className="mb-6 flex items-center gap-2 text-sm text-slate-500">
-          <HiOutlineTrendingUp className="w-4 h-4" />
-          <span>{activeTabData?.description}</span>
-        </div>
-
-        {activeTab === 'em-aberto' ? (
-          <div className={`transition-all duration-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-            <ActiveOverview queryParams={queryParams} />
-          </div>
-        ) : isLoading ? (
-          <div className="flex items-center justify-center py-24">
-            <div className="flex flex-col items-center gap-4">
-              <div className="relative">
-                <div className="w-12 h-12 border-3 border-slate-200 rounded-full" />
-                <div className="absolute inset-0 border-3 border-transparent border-t-slate-800 rounded-full animate-spin" />
-              </div>
-              <p className="text-sm text-slate-500 animate-pulse">Carregando indicadores...</p>
-            </div>
-          </div>
-        ) : (
-          <div className={`transition-all duration-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-            {renderTabContent()}
+      <main className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6">
+        {isError && !data && (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            Não foi possível carregar os indicadores. Verifique se o servidor está no ar.
           </div>
         )}
-      </div>
 
-      {/* Footer Info */}
-      <div className="relative border-t border-slate-200/50 bg-white/60 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between text-xs text-slate-500 font-medium">
-          <div className="flex items-center gap-3">
-            <span className="text-slate-600">Dashboard de Gestão de Chamados</span>
-            <span className="w-0.5 h-0.5 bg-slate-300 rounded-full" />
-            <span className="text-slate-400">Atualizado em tempo real</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-sm shadow-emerald-500/50" />
-            <span className="text-emerald-600">Sistema online</span>
-          </div>
-        </div>
-      </div>
+        {/* ── Agora ─────────────────────────────────────────── */}
+        <section>
+          <SectionHeading title="Agora" description="Chamados em aberto neste momento, independentemente do período">
+            {dataUpdatedAt > 0 && (
+              <span className="inline-flex items-center gap-2 text-xs text-slate-500">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                Atualizado às {new Date(dataUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              </span>
+            )}
+          </SectionHeading>
+
+          {isLoading || !snapshot ? (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, i) => <SkeletonKpiCard key={i} />)}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <StatTile
+                  label="Em aberto"
+                  value={snapshot.open}
+                  icon={<HiOutlineInboxStack />}
+                  hint={`${snapshot.unanswered} ainda sem atendimento`}
+                />
+                <StatTile
+                  label="Fora do prazo"
+                  value={snapshot.overdue}
+                  icon={<HiOutlineExclamationTriangle />}
+                  alert={snapshot.overdue > 0}
+                  hint="Passaram do prazo da prioridade"
+                />
+                <StatTile
+                  label="Vencem em breve"
+                  value={snapshot.dueSoon}
+                  icon={<HiOutlineClock />}
+                  hint="Menos de 25% do prazo restante"
+                />
+                <StatTile
+                  label="Aguardando cliente"
+                  value={snapshot.waitingCustomer}
+                  icon={<HiOutlineChatBubbleLeftRight />}
+                  hint="Prazo pausado até o retorno"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <Panel
+                  title="Precisam de atenção"
+                  subtitle="Chamados em atendimento ordenados pelo prazo mais apertado"
+                  className="lg:col-span-2"
+                >
+                  <AttentionList tickets={snapshot.attention} />
+                </Panel>
+                <Panel title="Por prioridade" subtitle="Prazo de resolução e situação atual">
+                  <PriorityTable byPriority={snapshot.byPriority} />
+                </Panel>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <Panel title="Etapa do atendimento" subtitle="Onde estão os chamados abertos no quadro">
+                  <StatusBreakdown byStatus={snapshot.byStatus} />
+                </Panel>
+                <Panel title="Idade dos chamados abertos" subtitle="Tempo desde a abertura">
+                  <AgingChart aging={snapshot.aging} />
+                </Panel>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ── No período ────────────────────────────────────── */}
+        <section>
+          <SectionHeading
+            title="No período"
+            description={
+              period
+                ? `De ${formatDayMonth(period.start)} a ${formatDayMonth(period.end)}, comparado ao período anterior de mesma duração`
+                : 'Desempenho no intervalo selecionado'
+            }
+          >
+            <DateRangePicker
+              dateRange={dateRange}
+              selectedPreset={selectedPreset}
+              onPresetChange={setPreset}
+              onCustomDateChange={setCustomDates}
+            />
+          </SectionHeading>
+
+          {isLoading || !period || !cur || !prev ? (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {Array.from({ length: 4 }, (_, i) => <SkeletonKpiCard key={i} />)}
+              </div>
+              <SkeletonChart />
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <StatTile
+                  label="Abertos"
+                  value={cur.created}
+                  icon={<HiOutlinePlusCircle />}
+                  delta={computeDelta(cur.created, prev.created, 'none')}
+                />
+                <StatTile
+                  label="Finalizados"
+                  value={cur.resolved}
+                  icon={<HiOutlineCheckCircle />}
+                  delta={computeDelta(cur.resolved, prev.resolved, 'up')}
+                  hint={
+                    cur.reopened > 0
+                      ? `${cur.reopened} reaberto${cur.reopened > 1 ? 's' : ''} no período`
+                      : `Saldo da fila: ${cur.created - cur.resolved > 0 ? '+' : ''}${cur.created - cur.resolved}`
+                  }
+                />
+                <StatTile
+                  label="Tempo de resolução"
+                  value={formatDuration(cur.resolutionMedianHours)}
+                  icon={<HiOutlineBolt />}
+                  delta={computeDelta(cur.resolutionMedianHours, prev.resolutionMedianHours, 'down')}
+                  hint={`Mediana · 1ª resposta em ${formatDuration(cur.firstResponseMedianHours)}`}
+                />
+                <StatTile
+                  label="Dentro do prazo"
+                  value={cur.slaCompliance === null ? '—' : `${cur.slaCompliance}%`}
+                  icon={<HiOutlineShieldCheck />}
+                  delta={computeDelta(cur.slaCompliance, prev.slaCompliance, 'up', 'points')}
+                  hint="Dos chamados finalizados no período"
+                />
+              </div>
+
+              <Panel title="Abertos × finalizados" subtitle="Quando a linha de abertos fica acima, a fila está crescendo">
+                <TrendChart series={period.series} bucket={period.bucket} />
+              </Panel>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <Panel title="Categorias" subtitle="Chamados abertos no período e tempo mediano de resolução">
+                  <RankedBars
+                    emptyText="Nenhum chamado no período."
+                    items={period.byCategory.map((c) => ({
+                      name: c.name,
+                      value: c.count,
+                      detail:
+                        c.resolved > 0
+                          ? `${c.resolved} finalizado${c.resolved > 1 ? 's' : ''} · mediana ${formatDuration(c.resolutionMedianHours)}`
+                          : 'Nenhum finalizado ainda',
+                    }))}
+                  />
+                </Panel>
+                <Panel title="Equipamentos com mais chamados" subtitle="Candidatos a manutenção ou troca">
+                  <RankedBars
+                    emptyText="Nenhum equipamento vinculado no período."
+                    items={period.topEquipment.map((e) => ({ name: e.name, value: e.count }))}
+                  />
+                </Panel>
+                <Panel title="Unidades" subtitle="De onde vêm os chamados">
+                  <RankedBars
+                    emptyText="Nenhum solicitante com unidade no período."
+                    items={period.byUnit.map((u) => ({ name: u.name, value: u.count }))}
+                  />
+                </Panel>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
     </div>
   );
 };

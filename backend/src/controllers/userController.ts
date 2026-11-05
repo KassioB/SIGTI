@@ -5,41 +5,11 @@ import { logger } from '../lib/logger.js';
 
 /**
  * GET /api/users
- * Lista usuários com filtros opcionais (nome, departamento, cargo).
+ * Lista usuários, com busca opcional por nome.
  */
 export const listUsers = async (req: Request, res: Response) => {
   try {
-    const { nome, departamento, cargo } = req.query;
-
     const users = await prisma.user.findMany({
-      where: {
-        AND: [
-          nome
-            ? {
-                nome: {
-                  contains: String(nome),
-                  mode: 'insensitive',
-                },
-              }
-            : {},
-          departamento
-            ? {
-                departamento: {
-                  contains: String(departamento),
-                  mode: 'insensitive',
-                },
-              }
-            : {},
-          cargo
-            ? {
-                cargo: {
-                  contains: String(cargo),
-                  mode: 'insensitive',
-                },
-              }
-            : {},
-        ],
-      },
       select: {
         id: true,
         username: true,
@@ -56,7 +26,10 @@ export const listUsers = async (req: Request, res: Response) => {
       },
     });
 
-    return res.json(users);
+    // Filtrado aqui porque `mode: 'insensitive'` só existe no PostgreSQL, não no SQLite local
+    const search = String(req.query.nome ?? '').trim().toLowerCase();
+
+    return res.json(search ? users.filter((user) => user.nome.toLowerCase().includes(search)) : users);
   } catch (error) {
     logger.error({ err: error }, 'Erro ao listar usuários');
     return res.status(500).json({ error: 'Erro interno ao listar usuários' });

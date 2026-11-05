@@ -1,18 +1,15 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import request from 'supertest';
 
-const mockPrisma = {
+const mockPrisma: any = {
   ticket: {
     findMany: vi.fn().mockResolvedValue([]),
-    findUnique: vi.fn().mockResolvedValue(null),
-    count: vi.fn().mockResolvedValue(0),
-    groupBy: vi.fn().mockResolvedValue([]),
-    aggregate: vi.fn().mockResolvedValue({ _avg: { resolvedAt: null } }),
+    update: vi.fn().mockResolvedValue({ id: '1' }),
   },
-  ticketHistory: {
-    findMany: vi.fn().mockResolvedValue([]),
-    groupBy: vi.fn().mockResolvedValue([]),
+  history: {
+    create: vi.fn().mockResolvedValue({}),
   },
+  $transaction: (run: (tx: unknown) => unknown) => run(mockPrisma),
 };
 
 vi.mock('../lib/prisma.js', () => ({
@@ -45,41 +42,30 @@ describe('GET /api/health', () => {
 });
 
 describe('Dashboard routes — validation', () => {
-  it('should reject invalid days param on /kpis', async () => {
-    const res = await request(app).get('/api/dashboard/kpis?days=abc');
+  it('should reject invalid date format on /summary', async () => {
+    const res = await request(app).get('/api/dashboard/summary?startDate=01-01-2024');
     expect(res.status).toBe(422);
     expect(res.body.error).toBe('Dados inválidos');
     expect(res.body.details).toBeDefined();
   });
 
-  it('should reject days outside 1-365 on /kpis', async () => {
-    const res = await request(app).get('/api/dashboard/kpis?days=999');
+  it('should reject startDate after endDate on /summary', async () => {
+    const res = await request(app).get('/api/dashboard/summary?startDate=2024-02-01&endDate=2024-01-01');
     expect(res.status).toBe(422);
   });
 
-  it('should reject invalid date format on /charts', async () => {
-    const res = await request(app).get('/api/dashboard/charts?startDate=01-01-2024');
+  it('should reject out-of-range timezone offset on /summary', async () => {
+    const res = await request(app).get('/api/dashboard/summary?tz=9999');
     expect(res.status).toBe(422);
   });
 
-  it('should accept valid query params on /charts', async () => {
-    const res = await request(app).get('/api/dashboard/charts?startDate=2024-01-01&endDate=2024-12-31');
-    expect(res.status).not.toBe(422);
-  });
-
-  it('should reject invalid date on /evolution', async () => {
-    const res = await request(app).get('/api/dashboard/evolution?endDate=not-a-date');
-    expect(res.status).toBe(422);
-  });
-
-  it('should reject invalid date on /alerts', async () => {
-    const res = await request(app).get('/api/dashboard/alerts?startDate=not-a-date');
-    expect(res.status).toBe(422);
-  });
-
-  it('should accept valid query on /alerts', async () => {
-    const res = await request(app).get('/api/dashboard/alerts?days=30');
-    expect(res.status).not.toBe(422);
+  it('should return snapshot and period on /summary', async () => {
+    const res = await request(app).get('/api/dashboard/summary?startDate=2024-01-01&endDate=2024-01-31&tz=180');
+    expect(res.status).toBe(200);
+    expect(res.body.snapshot.open).toBe(0);
+    expect(res.body.period.start).toBe('2024-01-01');
+    expect(res.body.period.end).toBe('2024-01-31');
+    expect(res.body.period.series).toHaveLength(31);
   });
 });
 
@@ -93,5 +79,12 @@ describe('Ticket routes — validation', () => {
   it('should reject missing status on PATCH /api/tickets/1/status', async () => {
     const res = await request(app).patch('/api/tickets/1/status').send({});
     expect(res.status).toBe(422);
+  });
+
+  it('should keep the history entry on PATCH /api/tickets/1/status', async () => {
+    const history = { from: 'Para Fazer', to: 'Em Andamento', user: 'admin', date: '2024-01-01T12:00:00.000Z' };
+    const res = await request(app).patch('/api/tickets/1/status').send({ status: 'pending', history });
+    expect(res.status).toBe(200);
+    expect(mockPrisma.history.create).toHaveBeenCalledWith({ data: { ...history, ticketId: '1' } });
   });
 });

@@ -151,36 +151,3 @@ export const register = async (req: Request, res: Response) => {
     return res.status(500).json({ error: 'Erro interno ao registrar usuário' });
   }
 };
-
-/**
- * GET /api/auth/me
- * Retorna os dados do usuário autenticado (requer token válido).
- */
-export const me = async (req: Request, res: Response) => {
-  try {
-    if (!req.user) {
-      return res.status(401).json({ error: 'Não autenticado' });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-      select: {
-        id: true,
-        username: true,
-        nome: true,
-        setor: true,
-        ativo: true,
-        createdAt: true,
-      },
-    });
-
-    if (!user) {
-      return res.status(404).json({ error: 'Usuário não encontrado' });
-    }
-
-    return res.json(user);
-  } catch (error) {
-    logger.error({ err: error }, 'Erro ao buscar dados do usuário');
-    return res.status(500).json({ error: 'Erro interno' });
-  }
-};

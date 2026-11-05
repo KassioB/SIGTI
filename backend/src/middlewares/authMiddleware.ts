@@ -8,7 +8,7 @@ import jwt from 'jsonwebtoken'
 
 import prisma from '../lib/prisma.js'
 
-export interface JwtPayload {
+interface JwtPayload {
   id: string
 }
 
@@ -18,10 +18,7 @@ declare global {
     interface Request {
       user?: {
         id: string
-        username: string
-        nome: string
         setor: string
-        ativo: boolean
       }
     }
   }
@@ -84,8 +81,6 @@ export const authMiddleware = async (
 
           select: {
             id: true,
-            username: true,
-            nome: true,
             setor: true,
             ativo: true,
           },

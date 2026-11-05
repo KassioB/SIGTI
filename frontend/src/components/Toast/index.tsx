@@ -6,7 +6,7 @@ export const ToastContainer = () => {
   const { toasts, removeToast } = useToast();
 
   return (
-    <div className="fixed bottom-5 left-5 flex flex-col gap-2 z-50">
+    <div className="fixed bottom-5 right-5 flex flex-col gap-2 z-50">
       {toasts.map((toast) => (
         <ToastCard
           key={toast.id}
@@ -89,7 +89,7 @@ const ToastCard = ({
             ? "bg-green-500"
             : toast.type === "error"
             ? "bg-red-500"
-            : "bg-[#0fb6cf]"
+            : "bg-accent"
         }
       `}
     >

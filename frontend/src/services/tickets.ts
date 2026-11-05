@@ -5,20 +5,8 @@ import type {
     TaskT,
 } from "../types"
 
-type Payload = {
-    titulo: string
-    descricao: string
-    prioridade: string
-    protocolo: string
-    solicitante: string
-    departamento: string
-    categoryId?: string
-    equipmentId?: string
-    requesterId?: string
-} | FormData
-
 export const ticketsService = {
-    newTicket: async (payload: Payload) => {
+    newTicket: async (payload: FormData) => {
         const { data } = await api.post(
             "/tickets",
             payload
@@ -121,33 +109,6 @@ export const ticketsService = {
         a.remove()
 
         window.URL.revokeObjectURL(url)
-    },
-
-    viewAttachment: async (
-        file: string
-    ) => {
-        const response = await api.get(
-            `/archive/${encodeURIComponent(
-                file
-            )}`,
-            {
-                responseType: "blob",
-            }
-        )
-
-        const blob = new Blob([
-            response.data,
-        ])
-
-        const url =
-            window.URL.createObjectURL(
-                blob
-            )
-
-        window.open(
-            url,
-            "_blank"
-        )
     },
 
     getAttachmentUrl: async (

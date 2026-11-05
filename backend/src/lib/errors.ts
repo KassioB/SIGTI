@@ -10,20 +10,8 @@ export class AppError extends Error {
   }
 }
 
-export class NotFoundError extends AppError {
-  constructor(message = 'Recurso não encontrado') {
-    super(404, message);
-  }
-}
-
 export class ValidationError extends AppError {
   constructor(details: Array<{ field: string; message: string }>, message = 'Dados inválidos') {
     super(422, message, details);
-  }
-}
-
-export class UnauthorizedError extends AppError {
-  constructor(message = 'Não autorizado') {
-    super(401, message);
   }
 }

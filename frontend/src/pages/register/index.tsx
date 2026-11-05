@@ -79,7 +79,7 @@ const RegisterUser = () => {
     }
   };
 
-  const inputClass = "w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 text-sm focus:border-[#004995] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#004995]/10 transition shadow-sm";
+  const inputClass = "w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 text-sm focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10 transition shadow-sm";
   const labelClass = "text-sm font-semibold text-slate-700 flex items-center gap-2";
 
   return (
@@ -87,7 +87,7 @@ const RegisterUser = () => {
       {/* Page Header */}
       <div className="flex-shrink-0 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 px-4 md:px-8 pt-5 md:pt-7 pb-4 md:pb-5 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#004995] to-[#0fb6cf] shadow-lg shadow-[#0fb6cf]/20">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-accent/20">
             <MdPersonAdd className="text-white" size={22} />
           </div>
           <div>
@@ -108,7 +108,7 @@ const RegisterUser = () => {
       <div className="p-4 md:p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl mx-auto">
           <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-[#004995] to-[#0fb6cf] px-6 py-4">
+            <div className="bg-gradient-to-r from-primary to-accent px-6 py-4">
               <h2
                 className="text-white font-semibold text-lg flex items-center gap-2"
                 style={{ fontFamily: 'var(--font-display)' }}
@@ -122,7 +122,7 @@ const RegisterUser = () => {
                 {/* Nome Completo */}
                 <div className="md:col-span-2">
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdPerson className="text-[#004995]" />
+                    <MdPerson className="text-primary" />
                     Nome Completo *
                   </label>
                   <input
@@ -139,7 +139,7 @@ const RegisterUser = () => {
                 {/* Nome de Usuário */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdAccountCircle className="text-[#004995]" />
+                    <MdAccountCircle className="text-primary" />
                     Nome de Usuário *
                   </label>
                   <input
@@ -165,7 +165,7 @@ const RegisterUser = () => {
                 {/* Setor */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdBadge className="text-[#004995]" />
+                    <MdBadge className="text-primary" />
                     Setor *
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -197,8 +197,8 @@ const RegisterUser = () => {
                     <label
                       className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 text-center
                         ${setorSelecionado === "GESTAO"
-                          ? "bg-[#004995] text-white border-[#004995] shadow-lg shadow-[#004995]/20"
-                          : "text-[#004995] hover:bg-[#004995]/5 border-[#004995]/30 bg-white"
+                          ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
+                          : "text-primary hover:bg-primary/5 border-primary/30 bg-white"
                         }`}
                     >
                       <input
@@ -225,7 +225,7 @@ const RegisterUser = () => {
                 {/* Senha */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdLock className="text-[#004995]" />
+                    <MdLock className="text-primary" />
                     Senha *
                   </label>
                   <div className="relative">
@@ -257,7 +257,7 @@ const RegisterUser = () => {
                 {/* Confirmar Senha */}
                 <div>
                   <label className={`${labelClass} mb-2 block`}>
-                    <MdLock className="text-[#004995]" />
+                    <MdLock className="text-primary" />
                     Confirmar Senha *
                   </label>
                   <input
@@ -293,7 +293,7 @@ const RegisterUser = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="px-8 py-3 bg-gradient-to-r from-[#004995] to-[#0fb6cf] text-white rounded-xl font-semibold text-sm hover:shadow-lg hover:shadow-[#0fb6cf]/20 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-8 py-3 bg-gradient-to-r from-primary to-accent text-white rounded-xl font-semibold text-sm hover:shadow-lg hover:shadow-accent/20 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <MdSave className="text-lg" />
               {submitting ? "Cadastrando..." : "Cadastrar Usuário"}
@@ -305,7 +305,7 @@ const RegisterUser = () => {
         {usuariosCriados.length > 0 && (
           <div className="max-w-3xl mx-auto mt-8">
             <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
-              <div className="bg-gradient-to-r from-[#004995] to-[#0fb6cf] px-6 py-4">
+              <div className="bg-gradient-to-r from-primary to-accent px-6 py-4">
                 <h2
                   className="text-white font-semibold text-lg flex items-center gap-2"
                   style={{ fontFamily: 'var(--font-display)' }}
@@ -321,8 +321,8 @@ const RegisterUser = () => {
                     className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#004995]/10">
-                        <MdPerson className="text-[#004995]" size={18} />
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                        <MdPerson className="text-primary" size={18} />
                       </div>
                       <div>
                         <span className="text-sm font-semibold text-slate-800">
@@ -337,7 +337,7 @@ const RegisterUser = () => {
                       className={`text-[11px] font-bold px-3 py-1 rounded-full ${
                         u.setor === "ADMIN"
                           ? "bg-purple-100 text-purple-800"
-                          : "bg-[#004995]/10 text-[#004995]"
+                          : "bg-primary/10 text-primary"
                       }`}
                     >
                       {u.setor}

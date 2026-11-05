@@ -10,7 +10,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('@sigti:user');
+      localStorage.removeItem('@atendo:user');
 
       // Só redireciona se não estiver já na página de login
       if (window.location.pathname !== '/login') {

@@ -22,9 +22,6 @@ const Users = () => {
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true)
-      // O backend filtra por nome, departamento ou cargo. 
-      // Para simplificar no front, passamos o termo de busca para os 3 campos (OR logic no backend se desejado, 
-      // mas aqui passaremos apenas nome para demonstração ou podemos adaptar)
       const data = await getUsers({ nome: search })
       setUsers(data)
     } catch (error) {
@@ -48,7 +45,6 @@ const Users = () => {
   }
 
   const handleDeleteClick = (id: string, nome: string) => {
-    console.log("Abrindo confirmação de deleção para:", nome)
     setUserToDelete({ id, nome })
     setIsDeleteModalOpen(true)
   }
@@ -57,7 +53,6 @@ const Users = () => {
     if (!userToDelete) return
 
     try {
-      console.log("Confirmado no modal. Chamando deleteUser para ID:", userToDelete.id)
       await deleteUser(userToDelete.id)
       showMessage("Usuário removido com sucesso!", "success")
       fetchUsers()
@@ -90,13 +85,13 @@ const Users = () => {
         </div>
 
         <div className="relative w-full md:w-96 group">
-          <MdSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#004995] transition-colors" size={22} />
+          <MdSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={22} />
           <input
             type="text"
             placeholder="Buscar por nome..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-white/80 border border-slate-200 rounded-2xl shadow-sm focus:ring-4 focus:ring-[#004995]/10 focus:border-[#004995] outline-none transition-all text-slate-700 backdrop-blur-sm"
+            className="w-full pl-12 pr-4 py-3 bg-white/80 border border-slate-200 rounded-2xl shadow-sm focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all text-slate-700 backdrop-blur-sm"
           />
         </div>
       </div>
@@ -120,21 +115,21 @@ const Users = () => {
                 <tr>
                   <td colSpan={6} className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center gap-3">
-                      <div className="w-10 h-10 border-4 border-[#004995] border-t-transparent rounded-full animate-spin" />
+                      <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
                       <p className="text-slate-400 font-medium italic">Carregando usuários...</p>
                     </div>
                   </td>
                 </tr>
               ) : users.length > 0 ? (
                 users.map((user) => (
-                  <tr key={user.id} className="hover:bg-[#004995]/5 transition-colors group">
+                  <tr key={user.id} className="hover:bg-primary/5 transition-colors group">
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#004995]/10 to-[#0fb6cf]/10 flex items-center justify-center text-[#004995] font-bold border border-[#004995]/20 shadow-sm">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center text-primary font-bold border border-primary/20 shadow-sm">
                           {user.nome.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-800 group-hover:text-[#004995] transition-colors">{user.nome}</p>
+                          <p className="font-bold text-slate-800 group-hover:text-primary transition-colors">{user.nome}</p>
                           <p className="text-xs text-slate-400 font-medium">@{user.username}</p>
                         </div>
                       </div>
@@ -161,7 +156,7 @@ const Users = () => {
                       <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
                           user.setor === 'ADMIN'
                             ? 'bg-purple-100 text-purple-700'
-                            : 'bg-[#004995]/10 text-[#004995]'
+                            : 'bg-primary/10 text-primary'
                         }`}>
                         {user.setor === 'ADMIN' ? <MdSecurity size={14} /> : <MdPerson size={14} />}
                         {user.setor}
@@ -178,7 +173,7 @@ const Users = () => {
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() => handleEdit(user)}
-                          className="p-2 text-slate-400 hover:text-[#004995] hover:bg-[#004995]/10 rounded-xl transition-all"
+                          className="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Editar usuário"
                         >
                           <MdEdit size={20} />

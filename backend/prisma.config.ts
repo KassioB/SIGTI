@@ -3,12 +3,17 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
+const databaseUrl = process.env["DATABASE_URL"] ?? "";
+
+// "file:" URLs use the local SQLite schema; anything else uses PostgreSQL
+const isSqlite = databaseUrl.startsWith("file:");
+
 export default defineConfig({
-  schema: "prisma/schema.prisma",
+  schema: isSqlite ? "prisma/sqlite/schema.prisma" : "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"] ?? "",
+    url: databaseUrl,
   },
 });

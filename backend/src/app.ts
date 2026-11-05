@@ -35,11 +35,8 @@ app.use(cookieParser());
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 50000,
-  skip: (req) => req.path.startsWith('/archive'),
 });
 app.use(limiter);
-
-app.use('/archive', express.static('archive'));
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

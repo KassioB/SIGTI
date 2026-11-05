@@ -60,6 +60,18 @@ describe('User Management Endpoints', () => {
       expect(res.body).toEqual(mockUsers);
       expect(mockPrisma.user.findMany).toHaveBeenCalled();
     });
+
+    it('should filter by name ignoring case', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([
+        { id: '1', nome: 'User One' },
+        { id: '2', nome: 'Other' },
+      ]);
+
+      const res = await request(app).get('/api/users?nome=uSeR');
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual([{ id: '1', nome: 'User One' }]);
+    });
   });
 
   describe('PUT /api/users/:id', () => {

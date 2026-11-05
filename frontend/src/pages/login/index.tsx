@@ -1,16 +1,29 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 import { IoEyeOff, IoEye } from "react-icons/io5";
-import { FiUser, FiLock } from "react-icons/fi";
+import { FiUser, FiLock, FiArrowRight } from "react-icons/fi";
+import { MdOutlineViewKanban, MdOutlineInsights, MdOutlineBolt } from "react-icons/md";
 import axios from "axios";
+import { Brand, APP_NAME } from "../../components/Brand";
 
 type LoginFormData = {
   login: string;
   senha: string;
 };
+
+const highlights = [
+  { icon: <MdOutlineViewKanban />, title: "Quadro visual", text: "Acompanhe cada chamado do registro à resolução." },
+  { icon: <MdOutlineInsights />, title: "Indicadores em tempo real", text: "SLA, tempo de resposta e carga por técnico." },
+  { icon: <MdOutlineBolt />, title: "Prioridades claras", text: "Alertas para o que precisa de atenção agora." },
+];
+
+const inputClass =
+  "w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200";
+
+const FieldError = () => <p className="text-xs text-rose-500 font-medium">Campo obrigatório</p>;
 
 export default function Login() {
   const { showMessage } = useToast();
@@ -61,258 +74,131 @@ export default function Login() {
   };
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center relative overflow-hidden py-8">
-      {/* Base gradient background */}
-      <div className="absolute inset-0" style={{
-        background: 'linear-gradient(135deg, #c8dff0 0%, #dceef8 20%, #eaf4fb 40%, #f4f9fd 60%, #e8f0f8 80%, #c5d8ec 100%)'
-      }} />
+    <div className="w-full min-h-screen flex bg-white">
+      {/* Brand panel */}
+      <aside className="hidden lg:flex relative w-[46%] max-w-[640px] flex-col justify-between overflow-hidden bg-ink p-12 text-white">
+        <div className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-primary/40 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 translate-x-1/3 translate-y-1/3 rounded-full bg-accent/25 blur-3xl" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
 
-      {/* LEFT circuit panel — anchored to left edge, scales with viewport height */}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 260 600"
-        preserveAspectRatio="xMinYMid meet"
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          height: '100%',
-          width: 'auto',
-          maxWidth: '22%',
-          opacity: 0.22,
-          pointerEvents: 'none',
-        }}
-      >
-        <g stroke="#0fb6cf" strokeWidth="1.8" fill="none">
-          <polyline points="0,60  55,60  55,100 120,100" />
-          <polyline points="0,100 35,100 35,140  90,140" />
-          <polyline points="0,140 70,140 70,180 150,180" />
-          <polyline points="0,180 45,180 45,220 115,220" />
-          <polyline points="0,220 60,220 60,260 130,260" />
-          <polyline points="0,260 80,260 80,300 160,300" />
-          <polyline points="0,300 50,300 50,340 120,340" />
-          <polyline points="0,340 90,340 90,380 170,380" />
-          <polyline points="0,380 65,380 65,420 145,420" />
-          <polyline points="0,420 40,420 40,460 110,460" />
-          <polyline points="0,460 75,460 75,500 155,500" />
-          <polyline points="0,500 55,500 55,540 125,540" />
-          {/* Branch lines going up/right */}
-          <polyline points="55,60  55,30  115,30  115,0" />
-          <polyline points="35,100 35,70  100,70  100,40" />
-          <polyline points="70,140 70,110 140,110 140,80" />
-          <polyline points="45,180 45,155 115,155 115,130" />
-          <polyline points="60,220 60,195 130,195" />
-          <polyline points="80,260 80,235 150,235" />
-          {/* Horizontal terminator stubs */}
-          <line x1="120" y1="100" x2="180" y2="100" />
-          <line x1="90" y1="140" x2="155" y2="140" />
-          <line x1="150" y1="180" x2="210" y2="180" />
-          <line x1="115" y1="220" x2="175" y2="220" />
-          <line x1="130" y1="260" x2="200" y2="260" />
-          <line x1="160" y1="300" x2="220" y2="300" />
-          <line x1="170" y1="380" x2="230" y2="380" />
-        </g>
-        <g fill="#004995">
-          {[
-            [55, 60], [120, 100], [35, 100], [90, 140], [70, 140], [150, 180], [45, 180],
-            [115, 220], [60, 220], [130, 260], [80, 260], [160, 300], [50, 300], [120, 340],
-            [90, 340], [170, 380], [65, 380], [145, 420], [40, 420], [110, 460], [75, 460],
-            [155, 500], [55, 500], [125, 540],
-            [115, 30], [35, 70], [100, 70], [100, 40], [140, 110], [140, 80], [115, 155], [115, 130],
-            [130, 195], [150, 235], [180, 100], [155, 140], [210, 180], [175, 220], [200, 260],
-            [220, 300], [230, 380],
-          ].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r="3.5" />
-          ))}
-        </g>
-      </svg>
+        <div className="relative">
+          <Brand size={40} tone="light" />
+        </div>
 
-      {/* RIGHT circuit panel — mirrored, anchored to right edge */}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 260 600"
-        preserveAspectRatio="xMaxYMid meet"
-        style={{
-          position: 'absolute',
-          right: 0,
-          top: 0,
-          height: '100%',
-          width: 'auto',
-          maxWidth: '22%',
-          opacity: 0.22,
-          pointerEvents: 'none',
-          transform: 'scaleX(-1)',
-        }}
-      >
-        <g stroke="#13b5c7" strokeWidth="1.8" fill="none">
-          <polyline points="0,60  55,60  55,100 120,100" />
-          <polyline points="0,100 35,100 35,140  90,140" />
-          <polyline points="0,140 70,140 70,180 150,180" />
-          <polyline points="0,180 45,180 45,220 115,220" />
-          <polyline points="0,220 60,220 60,260 130,260" />
-          <polyline points="0,260 80,260 80,300 160,300" />
-          <polyline points="0,300 50,300 50,340 120,340" />
-          <polyline points="0,340 90,340 90,380 170,380" />
-          <polyline points="0,380 65,380 65,420 145,420" />
-          <polyline points="0,420 40,420 40,460 110,460" />
-          <polyline points="0,460 75,460 75,500 155,500" />
-          <polyline points="0,500 55,500 55,540 125,540" />
-          <polyline points="55,60  55,30  115,30  115,0" />
-          <polyline points="35,100 35,70  100,70  100,40" />
-          <polyline points="70,140 70,110 140,110 140,80" />
-          <polyline points="45,180 45,155 115,155 115,130" />
-          <polyline points="60,220 60,195 130,195" />
-          <polyline points="80,260 80,235 150,235" />
-          <line x1="120" y1="100" x2="180" y2="100" />
-          <line x1="90" y1="140" x2="155" y2="140" />
-          <line x1="150" y1="180" x2="210" y2="180" />
-          <line x1="115" y1="220" x2="175" y2="220" />
-          <line x1="130" y1="260" x2="200" y2="260" />
-          <line x1="160" y1="300" x2="220" y2="300" />
-          <line x1="170" y1="380" x2="230" y2="380" />
-        </g>
-        <g fill="#004995">
-          {[
-            [55, 60], [120, 100], [35, 100], [90, 140], [70, 140], [150, 180], [45, 180],
-            [115, 220], [60, 220], [130, 260], [80, 260], [160, 300], [50, 300], [120, 340],
-            [90, 340], [170, 380], [65, 380], [145, 420], [40, 420], [110, 460], [75, 460],
-            [155, 500], [55, 500], [125, 540],
-            [115, 30], [35, 70], [100, 70], [100, 40], [140, 110], [140, 80], [115, 155], [115, 130],
-            [130, 195], [150, 235], [180, 100], [155, 140], [210, 180], [175, 220], [200, 260],
-            [220, 300], [230, 380],
-          ].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r="3.5" />
-          ))}
-        </g>
-      </svg>
+        <div className="relative max-w-md">
+          <h1 className="font-display text-4xl xl:text-5xl font-extrabold leading-[1.1] tracking-tight">
+            Suporte de TI organizado,{" "}
+            <span className="bg-gradient-to-r from-primary-light to-accent-light bg-clip-text text-transparent">
+              do pedido à solução.
+            </span>
+          </h1>
+          <ul className="mt-10 space-y-5">
+            {highlights.map((item) => (
+              <li key={item.title} className="flex items-start gap-4">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl text-accent-light">
+                  {item.icon}
+                </span>
+                <div>
+                  <p className="font-display font-semibold">{item.title}</p>
+                  <p className="text-sm text-white/55">{item.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
+        <p className="relative text-xs text-white/40">© {new Date().getFullYear()} {APP_NAME}</p>
+      </aside>
 
-
-      {/* Login Card */}
-      <div
-        className={`relative z-10 w-full max-w-md mx-4 transition-all duration-700 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+      {/* Form panel */}
+      <main className="flex flex-1 items-center justify-center px-6 py-12">
+        <div
+          className={`w-full max-w-sm transition-all duration-700 ease-out ${
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
-      >
-        <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-[0_20px_50px_rgba(0,76,153,0.3),0_4px_20px_rgba(0,76,153,0.1)] border-1 border-slate-200 p-8 sm:p-10">
-
-          {/* Logo Section */}
-          <div className="text-center mb-8">
-            <div className="mb-4 flex justify-center">
-              <img
-                src="/martinspintobranco.png"
-                alt="Laboratório Martins Pinto"
-                className="h-16 w-auto object-contain hover:scale-[1.02] transition-transform duration-300"
-              />
-            </div>
-            <p className="text-sm text-slate-500 font-semibold mt-1">
-              Sistema de Gestão de Chamados de TI
-            </p>
+        >
+          <div className="lg:hidden mb-10">
+            <Brand size={40} showTagline />
           </div>
 
-          <form onSubmit={handleSubmitLogin(handleLogin)} className="space-y-5">
-            {/* Username Field */}
+          <h2 className="font-display text-3xl font-extrabold text-slate-900">Bem-vindo de volta</h2>
+          <p className="mt-2 text-sm text-slate-500">Entre com suas credenciais para acessar os chamados.</p>
+
+          <form onSubmit={handleSubmitLogin(handleLogin)} className="mt-8 space-y-5">
             <div className="space-y-1.5">
-              <label
-                className="text-xs font-bold text-slate-600 uppercase tracking-wider"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
+              <label htmlFor="login" className="text-sm font-semibold text-slate-700">
                 Usuário
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FiUser className="w-5 h-5 text-slate-400 group-focus-within:text-[#004995] transition-colors" />
-                </div>
+                <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
                 <input
+                  id="login"
                   type="text"
-                  placeholder="Digite seu usuário"
-                  className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004995] focus:ring-4 focus:ring-[#0fb6cf]/10 transition-all duration-200"
+                  autoComplete="username"
+                  placeholder="seu.usuario"
+                  className={inputClass}
                   {...registerLogin("login", { required: true })}
                 />
-                <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#004995] to-[#0fb6cf] opacity-0 group-focus-within:opacity-100 transition-opacity rounded-b-xl" />
               </div>
-              {errorsLogin.login && (
-                <p className="text-xs text-rose-500 font-medium flex items-center gap-1">
-                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                  Campo obrigatório
-                </p>
-              )}
+              {errorsLogin.login && <FieldError />}
             </div>
 
-            {/* Password Field */}
             <div className="space-y-1.5">
-              <label
-                className="text-xs font-bold text-slate-600 uppercase tracking-wider"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
+              <label htmlFor="senha" className="text-sm font-semibold text-slate-700">
                 Senha
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <FiLock className="w-5 h-5 text-slate-400 group-focus-within:text-[#004995] transition-colors" />
-                </div>
+                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
                 <input
+                  id="senha"
                   type={mostrarSenha ? "text" : "password"}
-                  placeholder="Digite sua senha"
-                  className="w-full pl-12 pr-14 py-3 bg-slate-50/50 border border-slate-200/80 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#004995] focus:ring-4 focus:ring-[#0fb6cf]/10 transition-all duration-200"
+                  autoComplete="current-password"
+                  placeholder="Sua senha"
+                  className={`${inputClass} pr-12`}
                   {...registerLogin("senha", { required: true })}
                 />
                 <button
                   type="button"
                   onClick={() => setMostrarSenha(!mostrarSenha)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all duration-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                   aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
                 >
-                  {mostrarSenha ? (
-                    <IoEye className="w-5 h-5" />
-                  ) : (
-                    <IoEyeOff className="w-5 h-5" />
-                  )}
+                  {mostrarSenha ? <IoEye className="w-5 h-5" /> : <IoEyeOff className="w-5 h-5" />}
                 </button>
               </div>
-              {errorsLogin.senha && (
-                <p className="text-xs text-rose-500 font-medium flex items-center gap-1">
-                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                  Campo obrigatório
-                </p>
-              )}
+              {errorsLogin.senha && <FieldError />}
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full relative overflow-hidden group bg-gradient-to-r from-[#0fb6cf] to-[#004995] text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-[#0fb6cf]/25 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+              className="group w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 px-6 font-semibold text-white shadow-lg shadow-primary/25 transition-all duration-200 hover:bg-primary-dark hover:shadow-primary/35 disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              <span className={`relative z-10 flex items-center justify-center gap-2 ${submitting ? 'opacity-0' : 'opacity-100'} transition-opacity`}>
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+              {submitting ? (
+                <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Entrar
-              </span>
-              {submitting && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <svg className="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                </div>
+              ) : (
+                <>
+                  Entrar
+                  <FiArrowRight className="transition-transform group-hover:translate-x-0.5" />
+                </>
               )}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#004995] to-[#0fb6cf] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </button>
           </form>
 
-          {/* Footer */}
-          <div className="mt-8 pt-5 border-t border-slate-100 text-center">
-            <p className="text-xs text-slate-400">
-              © 2026 SIGTI - Laboratório Martins Pinto
-            </p>
-          </div>
+          <p className="mt-10 text-center text-xs text-slate-400 lg:hidden">
+            © {new Date().getFullYear()} {APP_NAME}
+          </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

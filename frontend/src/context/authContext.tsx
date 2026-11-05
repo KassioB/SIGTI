@@ -6,7 +6,7 @@ type AuthProviderProps = {
   children: ReactNode;
 };
 
-const USER_KEY = "@sigti:user";
+const USER_KEY = "@atendo:user";
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<UserData | null>(null);

@@ -120,11 +120,6 @@ export function useDateRange(initialPreset: string = '30days') {
     setSelectedPreset('custom');
   }, []);
 
-  const clearRange = useCallback(() => {
-    setSelectedPreset('30days');
-    setCustomRange({ startDate: null, endDate: null });
-  }, []);
-
   const queryParams = useMemo((): Record<string, string> => {
     const params: Record<string, string> = {};
     if (dateRange.startDate) {
@@ -141,8 +136,6 @@ export function useDateRange(initialPreset: string = '30days') {
     selectedPreset,
     setPreset,
     setCustomDates,
-    clearRange,
-    queryParams,
-    isCustom: selectedPreset === 'custom'
+    queryParams
   };
 }

@@ -18,12 +18,8 @@ export type TaskT = {
   createdAt: string
   protocolo: string
   solicitante: string
-  requesterId?: string
-  requester?: RequesterT
   departamento: string
-  categoryId?: string
   category?: CategoryT
-  equipmentId?: string
   equipment?: EquipmentT
   titulo: string
   descricao: string
@@ -39,25 +35,18 @@ export type TaskT = {
 export type RequesterT = {
   id: string
   nome: string
-  cargo: string
-  unidade: string
   setor: string
-  createdAt: string
 }
 
 export type CategoryT = {
   id: string
   descricao: string
-  createdAt: string
 }
 
 export type EquipmentT = {
   id: string
   nome: string
   marcaModelo: string
-  unidade: string
-  setor: string
-  createdAt: string
 }
 
 export type UserT = {
@@ -69,7 +58,6 @@ export type UserT = {
   cargo?: string
   setor: 'ADMIN' | 'GESTAO'
   ativo: boolean
-  createdAt: string
   password?: string
 }
 
