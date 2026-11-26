@@ -1,5 +1,3 @@
-import { useState, useCallback, useMemo } from 'react';
-
 export interface DateRange {
   startDate: string | null;
   endDate: string | null;
@@ -95,47 +93,3 @@ export const dateRangePresets: DateRangeOption[] = [
     getDates: () => ({ startDate: null, endDate: null })
   }
 ];
-
-export function useDateRange(initialPreset: string = '30days') {
-  const [selectedPreset, setSelectedPreset] = useState(initialPreset);
-  const [customRange, setCustomRange] = useState<DateRange>({ startDate: null, endDate: null });
-
-  const dateRange = useMemo((): DateRange => {
-    if (selectedPreset === 'custom') {
-      return customRange;
-    }
-    const preset = dateRangePresets.find(p => p.value === selectedPreset);
-    return preset ? preset.getDates() : { startDate: null, endDate: null };
-  }, [selectedPreset, customRange]);
-
-  const setPreset = useCallback((preset: string) => {
-    setSelectedPreset(preset);
-    if (preset !== 'custom') {
-      setCustomRange({ startDate: null, endDate: null });
-    }
-  }, []);
-
-  const setCustomDates = useCallback((start: string | null, end: string | null) => {
-    setCustomRange({ startDate: start, endDate: end });
-    setSelectedPreset('custom');
-  }, []);
-
-  const queryParams = useMemo((): Record<string, string> => {
-    const params: Record<string, string> = {};
-    if (dateRange.startDate) {
-      params.startDate = dateRange.startDate;
-    }
-    if (dateRange.endDate) {
-      params.endDate = dateRange.endDate;
-    }
-    return params;
-  }, [dateRange]);
-
-  return {
-    dateRange,
-    selectedPreset,
-    setPreset,
-    setCustomDates,
-    queryParams
-  };
-}

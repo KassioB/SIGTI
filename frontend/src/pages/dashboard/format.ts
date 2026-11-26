@@ -9,6 +9,19 @@ export function formatDuration(hours: number | null): string {
   return `${number1.format(abs / 24)} dias`;
 }
 
+export const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+/** ISO → "07/03/2024 14:30" no horário do navegador */
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 /** "2024-03-07" → "07/03" */
 export function formatDayMonth(isoDate: string): string {
   const [, m, d] = isoDate.split('-');

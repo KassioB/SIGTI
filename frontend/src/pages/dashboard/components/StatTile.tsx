@@ -10,6 +10,9 @@ interface StatTileProps {
   delta?: Delta | null;
   /** Destaca o valor quando ele exige ação (ex.: chamados atrasados) */
   alert?: boolean;
+  /** Com onClick, o cartão vira um filtro clicável */
+  onClick?: () => void;
+  active?: boolean;
 }
 
 const deltaStyles = {
@@ -18,19 +21,24 @@ const deltaStyles = {
   neutral: 'text-slate-600 bg-slate-100',
 };
 
-export function StatTile({ label, value, icon, hint, delta, alert = false }: StatTileProps) {
+export function StatTile({ label, value, icon, hint, delta, alert = false, onClick, active = false }: StatTileProps) {
   const DeltaIcon = delta?.direction === 'up' ? HiArrowTrendingUp : delta?.direction === 'down' ? HiArrowTrendingDown : HiMinus;
 
-  return (
-    <div
-      className={`relative rounded-2xl border bg-white p-5 shadow-sm ${
-        alert ? 'border-rose-200 ring-1 ring-rose-100' : 'border-slate-200'
-      }`}
-    >
-      <div className="flex items-center justify-between">
+  const frame = active
+    ? 'border-primary ring-2 ring-primary/20'
+    : alert
+      ? 'border-rose-200 ring-1 ring-rose-100'
+      : 'border-slate-200';
+  const className = `relative w-full rounded-2xl border bg-white p-5 text-left shadow-sm ${frame} ${
+    onClick ? 'transition hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40' : ''
+  }`;
+
+  const body = (
+    <>
+      <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-slate-500">{label}</p>
         <span
-          className={`flex h-8 w-8 items-center justify-center rounded-lg text-base ${
+          className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-base ${
             alert ? 'bg-rose-50 text-rose-600' : 'bg-primary/10 text-primary'
           }`}
           aria-hidden="true"
@@ -48,6 +56,14 @@ export function StatTile({ label, value, icon, hint, delta, alert = false }: Sta
         </p>
       )}
       {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
-    </div>
+    </>
+  );
+
+  return onClick ? (
+    <button type="button" onClick={onClick} aria-pressed={active} className={className}>
+      {body}
+    </button>
+  ) : (
+    <div className={className}>{body}</div>
   );
 }

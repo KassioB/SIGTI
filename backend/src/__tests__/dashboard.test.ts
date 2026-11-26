@@ -9,6 +9,9 @@ const mockPrisma: any = {
   history: {
     create: vi.fn().mockResolvedValue({}),
   },
+  user: {
+    findMany: vi.fn().mockResolvedValue([]),
+  },
   $transaction: (run: (tx: unknown) => unknown) => run(mockPrisma),
 };
 
@@ -66,6 +69,8 @@ describe('Dashboard routes — validation', () => {
     expect(res.body.period.start).toBe('2024-01-01');
     expect(res.body.period.end).toBe('2024-01-31');
     expect(res.body.period.series).toHaveLength(31);
+    expect(res.body.snapshot.queue).toEqual([]);
+    expect(res.body.team).toEqual([]);
   });
 });
 

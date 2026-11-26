@@ -5,6 +5,7 @@ import { FaUserPlus, FaUsers } from "react-icons/fa";
 import { useAuth } from "../../hooks/useAuth";
 import type { Setor } from "../../services/auth";
 import { Brand } from "../Brand";
+import { getInitials } from "../../utils/initials";
 
 export const SIDEBAR_WIDTH = 240;
 
@@ -63,14 +64,6 @@ const sections: NavSection[] = [
   },
 ];
 
-const getInitials = (nome: string) =>
-  nome
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-
 const Sidebar = ({ isOpen = true, onClose }: SidebarProps) => {
   const { user, hasPermission, logout } = useAuth();
   const navigate = useNavigate();
@@ -89,7 +82,8 @@ const Sidebar = ({ isOpen = true, onClose }: SidebarProps) => {
   };
 
   const isActive = (path: string) => {
-    if (path === "/dashboard" && location.pathname === "/") return true;
+    // O painel tem abas próprias (/dashboard/fila, /dashboard/equipe...)
+    if (path === "/dashboard") return location.pathname === "/" || location.pathname.startsWith("/dashboard");
     return location.pathname === path;
   };
 

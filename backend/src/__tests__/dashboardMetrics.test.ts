@@ -3,6 +3,7 @@ import {
   buildTimeline,
   computePeriod,
   computeSnapshot,
+  computeTeam,
   localDateKey,
   median,
   normalizePriority,
@@ -100,6 +101,23 @@ describe('buildTimeline', () => {
     expect(tl.reopenDates).toEqual([h(4)]);
   });
 
+  it('records who answered first and who finished the ticket', () => {
+    const tl = buildTimeline(
+      ticket({
+        status: 'finalizado',
+        isArchived: true,
+        history: [
+          { to: 'Em Andamento', date: h(9), user: 'ana' },
+          { to: 'Aguardando Cliente', date: h(8), user: 'bruno' },
+          { to: 'Arquivados', date: h(6), user: 'bruno' },
+        ],
+      }),
+      NOW,
+    );
+    expect(tl.firstResponseBy).toBe('ana');
+    expect(tl.resolvedBy).toBe('bruno');
+  });
+
   it('falls back to updatedAt when a finished ticket has no history', () => {
     const tl = buildTimeline(ticket({ status: 'finalizado', isArchived: true, updatedAt: h(3) }), NOW);
     expect(tl.resolvedAt).toEqual(h(3));
@@ -121,9 +139,9 @@ describe('computeSnapshot', () => {
     expect(snapshot.overdue).toBe(1);
     expect(snapshot.waitingCustomer).toBe(1);
     expect(snapshot.byPriority.find((p) => p.priority === 'Crítica')).toMatchObject({ open: 1, overdue: 1 });
-    // Aguardando cliente não entra na lista de atenção
-    expect(snapshot.attention).toHaveLength(2);
-    expect(snapshot.attention[0]!.prioridade).toBe('Crítica');
+    // A fila traz todos os abertos: o mais urgente primeiro e o que aguarda o cliente por último
+    expect(snapshot.queue.map((t) => t.slaState)).toEqual(['overdue', 'on_track', 'paused']);
+    expect(snapshot.queue[0]!.prioridade).toBe('Crítica');
   });
 });
 
@@ -145,6 +163,70 @@ describe('computePeriod', () => {
     expect(period.series).toHaveLength(10);
     expect(period.series.find((d) => d.date === '2024-03-02')?.resolved).toBe(1);
     expect(period.previous.created).toBe(1);
+  });
+});
+
+describe('computePeriod — detalhes', () => {
+  it('tracks the open queue, SLA by priority, resolution times and arrival hours', () => {
+    const start = parseLocalDate('2024-03-01', 0);
+    const end = parseLocalDate('2024-03-10', 0, true);
+    const period = computePeriod(
+      [
+        // Sábado, 02/03 às 9h, finalizado 3h depois: dentro do prazo de Alta (8h)
+        ticket({
+          prioridade: 'Alta',
+          classificacao: 'Erro',
+          status: 'finalizado',
+          isArchived: true,
+          createdAt: new Date('2024-03-02T09:00:00Z'),
+          history: [{ to: 'Arquivados', date: new Date('2024-03-02T12:00:00Z') }],
+        }),
+        // Terça, 05/03 às 14h30, ainda em aberto
+        ticket({ prioridade: 'Crítica', createdAt: new Date('2024-03-05T14:30:00Z') }),
+      ],
+      { start, end, tzOffsetMinutes: 0 },
+      NOW,
+    );
+    const openOn = (date: string) => period.series.find((d) => d.date === date)?.open;
+    expect(openOn('2024-03-01')).toBe(0);
+    expect(openOn('2024-03-02')).toBe(0); // aberto e finalizado no mesmo dia
+    expect(openOn('2024-03-05')).toBe(1);
+    expect(period.slaByPriority.find((p) => p.priority === 'Alta')).toMatchObject({ resolved: 1, withinSla: 1, compliance: 100 });
+    expect(period.resolutionDistribution.find((b) => b.label === 'Até 4 h')?.count).toBe(1);
+    expect(period.heatmap[6]![9]).toBe(1);
+    expect(period.heatmap[2]![14]).toBe(1);
+    expect(period.byClassification).toEqual([
+      { name: 'Erro', count: 1 },
+      { name: 'Não informada', count: 1 },
+    ]);
+  });
+});
+
+describe('computeTeam', () => {
+  it('credits first responses, resolutions, moves and comments to each person', () => {
+    const start = parseLocalDate('2024-03-01', 0);
+    const end = parseLocalDate('2024-03-10', 0, true);
+    const team = computeTeam(
+      [
+        ticket({
+          status: 'finalizado',
+          isArchived: true,
+          createdAt: new Date('2024-03-02T08:00:00Z'),
+          history: [
+            { to: 'Em Andamento', date: new Date('2024-03-02T09:00:00Z'), user: 'ana' },
+            { to: 'Arquivados', date: new Date('2024-03-02T12:00:00Z'), user: 'bruno' },
+          ],
+          comments: [{ user: 'ana', date: new Date('2024-03-02T10:00:00Z') }],
+        }),
+      ],
+      { start, end, tzOffsetMinutes: 0 },
+      NOW,
+      { ana: 'Ana Souza' },
+    );
+    expect(team).toEqual([
+      { username: 'bruno', nome: 'bruno', firstResponses: 0, resolved: 1, firstResponseMedianHours: null, resolutionMedianHours: 4, moves: 1, comments: 0 },
+      { username: 'ana', nome: 'Ana Souza', firstResponses: 1, resolved: 0, firstResponseMedianHours: 1, resolutionMedianHours: null, moves: 1, comments: 1 },
+    ]);
   });
 });
 
