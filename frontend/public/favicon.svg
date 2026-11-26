@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7066e2"/>
-      <stop offset="1" stop-color="#4f46c8"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="19" fill="url(#g)"/>
-  <circle cx="46" cy="18" r="6.5" fill="#5ed4c5"/>
-  <text x="30" y="45" text-anchor="middle" font-family="Manrope, Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#fff">a</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Atendo"><title>Atendo</title><rect width="64" height="64" rx="16" fill="#4f46c8"/><g><path fill="#ffffff" d="M32 16A16 16 0 0 1 48 32A16 16 0 0 1 32 48H19A3 3 0 0 1 16 45V32A16 16 0 0 1 32 16ZM43.75 16A4.25 4.25 0 0 1 48 20.25V43.75A4.25 4.25 0 0 1 39.5 43.75V20.25A4.25 4.25 0 0 1 43.75 16Z"/><circle cx="32" cy="32" r="7.5" fill="#22b8a7"/></g></svg>
