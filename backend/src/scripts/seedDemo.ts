@@ -7,7 +7,7 @@ import { generateDemoData } from '../services/demoData.js';
  * Execute com: npx tsx src/scripts/seedDemo.ts [quantidade=200] [dias=90]
  * Rodar de novo substitui os chamados de exemplo anteriores (protocolo "DEMO-").
  * Requer o seed base (categorias, equipamentos e solicitantes): npx prisma db seed
- * Com DEMO_LOGIN=true o servidor já faz isso sozinho quando os dados passam de um dia.
+ * Com DEMO_LOGIN=true o servidor já faz isso sozinho quando os dados passam de 6 horas.
  */
 
 const count = Number(process.argv[2] ?? 200);

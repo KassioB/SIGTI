@@ -31,14 +31,14 @@ beforeEach(() => {
 });
 
 describe('refreshDemoDataIfStale', () => {
-  it('leaves data generated less than a day ago alone', async () => {
-    generatedAt(new Date(NOW.getTime() - 3 * HOUR));
+  it('leaves data generated less than 6 hours ago alone', async () => {
+    generatedAt(new Date(NOW.getTime() - 5 * HOUR));
     expect(await refreshDemoDataIfStale(NOW)).toBeNull();
     expect(mockPrisma.ticket.deleteMany).not.toHaveBeenCalled();
   });
 
-  it('regenerates data older than a day, ending at "now"', async () => {
-    generatedAt(new Date(NOW.getTime() - 25 * HOUR));
+  it('regenerates data older than 6 hours, ending at "now"', async () => {
+    generatedAt(new Date(NOW.getTime() - 7 * HOUR));
     const result = await refreshDemoDataIfStale(NOW);
 
     expect(result).toMatchObject({ created: 200 });

@@ -112,7 +112,7 @@ Executados dentro de `backend/`:
 | ------- | --------- |
 | `npm test` | Roda os testes |
 | `npx tsx src/scripts/createUser.ts <usuario> <senha> "<nome>" [SETOR]` | Cria ou atualiza um usuário |
-| `npx tsx src/scripts/seedDemo.ts [quantidade] [dias]` | Gera chamados de exemplo (`DEMO-*`) para popular o painel. Com `DEMO_LOGIN=true` o servidor faz isso sozinho quando os dados passam de um dia |
+| `npx tsx src/scripts/seedDemo.ts [quantidade] [dias]` | Gera chamados de exemplo (`DEMO-*`) para popular o painel. Com `DEMO_LOGIN=true` o servidor faz isso sozinho quando os dados passam de 6 horas |
 
 ---
 
@@ -129,6 +129,6 @@ O site roda como **um único serviço** no Render: o backend entrega a API e o f
    - O build instala as dependências, compila, aplica as migrações e roda o seed base (categorias, equipamentos e solicitantes). Em produção, os usuários padrão de senha conhecida não são criados.
 3. **Seu administrador (opcional):** em `backend/`, com a `DATABASE_URL` do Neon, rode `npx tsx src/scripts/createUser.ts <usuario> <senha> "<nome>" ADMIN`.
 
-Com `DEMO_LOGIN=true`, os chamados `DEMO-*` são gerados de novo quando passam de um dia: o servidor confere isso ao iniciar e depois de hora em hora. Assim a demonstração sempre mostra dados "de hoje". O que os visitantes mudarem nesses chamados é desfeito na renovação.
+Com `DEMO_LOGIN=true`, os chamados `DEMO-*` são gerados de novo quando passam de 6 horas: o servidor confere isso ao iniciar e depois de hora em hora. Assim a demonstração sempre mostra dados "de hoje". O que os visitantes mudarem nesses chamados é desfeito na renovação.
 
 No plano gratuito, o serviço hiberna depois de 15 minutos sem visitas, e o primeiro acesso seguinte demora cerca de 1 minuto.

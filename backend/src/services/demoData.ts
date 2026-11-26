@@ -11,8 +11,8 @@ import { logger } from '../lib/logger.js';
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const DEMO_PREFIX = 'DEMO-';
-/** Depois disso os dados "envelhecem" (tudo vira atrasado, os últimos dias ficam vazios) e são gerados de novo */
-const STALE_AFTER = DAY;
+/** Depois disso os dados "envelhecem" (a fila atrasa, os últimos dias ficam vazios) e são gerados de novo */
+const STALE_AFTER = 6 * HOUR;
 const CHECK_EVERY = HOUR;
 
 export const isDemoEnabled = () => process.env.DEMO_LOGIN === 'true';
@@ -23,7 +23,8 @@ const PRIORITIES = [
   { value: 'Média', weight: 5 },
   { value: 'Baixa', weight: 3 },
 ];
-const RESOLUTION_HOURS: Record<string, number> = { 'Crítica': 3, 'Alta': 8, 'Média': 20, 'Baixa': 48 };
+// Tempo típico até finalizar: bem abaixo do prazo do SLA (4/8/24/72 h), para a maioria cumprir o prazo
+const RESOLUTION_HOURS: Record<string, number> = { 'Crítica': 1.5, 'Alta': 3, 'Média': 9, 'Baixa': 28 };
 const CLASSIFICATIONS = ['Erro', 'Dúvida', 'Solicitação', 'Configuração', 'Outros'];
 // Técnicos fictícios que atendem os chamados de exemplo; a senha é aleatória, ninguém entra com eles
 const TECHNICIANS = [
@@ -128,12 +129,12 @@ export async function generateDemoData({ count = 200, days = 90, now = new Date(
         if (random() < 0.95) move('Aguardando Cliente', 'Em Andamento', 'pending', hoursUpTo(24));
       }
       // Quase tudo é finalizado; o que fica aberto é, em geral, recente (o tempo ainda não chegou)
-      if (status === 'pending' && random() < 0.97 && move('Desarquivados', 'Arquivados', 'finalizado', hoursUpTo(typical))) {
+      if (status === 'pending' && random() < 0.99 && move('Desarquivados', 'Arquivados', 'finalizado', hoursUpTo(typical))) {
         isArchived = true;
         // Uma pequena parte é reaberta
         if (random() < 0.06 && move('Arquivados', 'Desaquivados', 'backlog', hoursUpTo(48))) {
           isArchived = false;
-          if (move('Para Fazer', 'Em Andamento', 'pending', hoursUpTo(4)) && random() < 0.7) {
+          if (move('Para Fazer', 'Em Andamento', 'pending', hoursUpTo(4)) && random() < 0.9) {
             if (move('Desarquivados', 'Arquivados', 'finalizado', hoursUpTo(typical))) isArchived = true;
           }
         }
@@ -159,9 +160,9 @@ export async function generateDemoData({ count = 200, days = 90, now = new Date(
     };
   });
 
-  // Os chamados do seed base nascem todos no mesmo instante; espalha-os pelas últimas duas semanas
+  // Os chamados do seed base ficam em "Para Fazer": viram os recém-chegados das últimas horas
   const baseTickets = await prisma.ticket.findMany({ where: { protocolo: { startsWith: 'TICKET-' } }, select: { id: true } });
-  const baseDates = baseTickets.map((ticket) => ({ id: ticket.id, createdAt: businessMoment(random, () => random() * 14, now) }));
+  const baseDates = baseTickets.map((ticket) => ({ id: ticket.id, createdAt: new Date(now.getTime() - random() * 6 * HOUR) }));
 
   // Numa transação só: quem estiver usando a demonstração vê os dados antigos ou os novos, nunca a metade
   await prisma.$transaction(
@@ -177,7 +178,7 @@ export async function generateDemoData({ count = 200, days = 90, now = new Date(
   return { created: tickets.length, open, archived: tickets.length - open, days };
 }
 
-/** Gera os dados de novo se os atuais forem de mais de um dia atrás (ou se ainda não existirem). */
+/** Gera os dados de novo se os atuais tiverem mais de 6 horas (ou se ainda não existirem). */
 export async function refreshDemoDataIfStale(now = new Date()) {
   // Os chamados de exemplo só são gravados pelo gerador: o menor updatedAt é o momento da última geração
   const { _min } = await prisma.ticket.aggregate({
