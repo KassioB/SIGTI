@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import axios from "axios"
-import { MdSearch, MdEdit, MdDelete, MdPerson, MdEmail, MdBusiness, MdBadge, MdSecurity } from "react-icons/md"
+import { MdSearch, MdEdit, MdDelete, MdPerson, MdEmail, MdBusiness, MdBadge, MdSecurity, MdLockOutline } from "react-icons/md"
 import { getUsers, deleteUser } from "../../services/users"
 
 import type { UserT } from "../../types"
@@ -171,6 +171,15 @@ const Users = () => {
                       </span>
                     </td>
                     <td className="px-6 py-5 text-right">
+                      {user.protegido ? (
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-500"
+                          title="Conta protegida na demonstração: só as contas criadas pela tela de cadastro podem ser alteradas"
+                        >
+                          <MdLockOutline size={14} aria-hidden="true" />
+                          Protegida
+                        </span>
+                      ) : (
                       <div className="flex justify-end gap-2">
                         <button
                           onClick={() => handleEdit(user)}
@@ -186,8 +195,8 @@ const Users = () => {
                         >
                           <MdDelete size={20} />
                         </button>
-
                       </div>
+                      )}
                     </td>
 
                   </tr>

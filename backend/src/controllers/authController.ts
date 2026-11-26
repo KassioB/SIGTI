@@ -4,15 +4,10 @@ import jwt from 'jsonwebtoken';
 import { randomBytes } from 'crypto';
 import prisma from '../lib/prisma.js';
 import { logger } from '../lib/logger.js';
-import { isDemoEnabled } from '../services/demoData.js';
+import { DEMO_ACCOUNTS, isDemoEnabled } from '../services/demoData.js';
 
 const SALT_ROUNDS = 10;
 
-// Contas usadas pelos botões de demonstração da tela de login
-const DEMO_ACCOUNTS = {
-  ADMIN: { username: 'demo.admin', nome: 'Administrador (demo)' },
-  GESTAO: { username: 'demo.usuario', nome: 'Usuário comum (demo)' },
-} as const;
 
 /**
  * Gera o JWT com o setor no payload, grava o cookie de sessão e responde com os dados do usuário.
@@ -189,6 +184,8 @@ export const register = async (req: Request, res: Response) => {
         email,
         departamento,
         cargo,
+        // Marca a conta como criada pelo app: na demonstração, só essas podem ser alteradas por visitantes
+        createdBy: req.user?.username ?? null,
       },
     });
 

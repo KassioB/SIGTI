@@ -97,6 +97,8 @@ Com `DEMO_LOGIN=true`, a tela de login mostra dois botões que entram sem senha:
 
 Qualquer pessoa com o link entra como administrador, então só ligue essa opção em um banco de demonstração.
 
+Para os visitantes não derrubarem as contas da casa, a demonstração protege as **contas originais**: as criadas por script, pelo seed ou pela própria demonstração, como a sua, as duas contas demo e os técnicos fictícios. Elas só podem ser editadas, desativadas ou excluídas por uma conta original que não seja demo, ou seja, por você. As contas criadas pela tela de cadastro, por um visitante ou por outra pessoa, continuam livres. Um administrador criado por um visitante também não é original, então não serve de atalho. Na tela de usuários, as contas protegidas aparecem com o selo "Protegida".
+
 ### Portas utilizadas
 
 | Serviço  | Porta |

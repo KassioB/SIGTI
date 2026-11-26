@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import prisma from '../lib/prisma.js';
 import { logger } from '../lib/logger.js';
+import { canManageUser, PROTECTED_ACCOUNT_MESSAGE } from '../services/accountProtection.js';
 
 /**
  * GET /api/users
@@ -20,6 +21,7 @@ export const listUsers = async (req: Request, res: Response) => {
         setor: true,
         ativo: true,
         createdAt: true,
+        createdBy: true,
       },
       orderBy: {
         nome: 'asc',
@@ -28,8 +30,10 @@ export const listUsers = async (req: Request, res: Response) => {
 
     // Filtrado aqui porque `mode: 'insensitive'` só existe no PostgreSQL, não no SQLite local
     const search = String(req.query.nome ?? '').trim().toLowerCase();
+    const found = search ? users.filter((user) => user.nome.toLowerCase().includes(search)) : users;
 
-    return res.json(search ? users.filter((user) => user.nome.toLowerCase().includes(search)) : users);
+    // "protegido": quem está logado não pode alterar essa conta (contas originais na demonstração)
+    return res.json(found.map(({ createdBy, ...user }) => ({ ...user, protegido: !canManageUser(req.user, { ...user, createdBy }) })));
   } catch (error) {
     logger.error({ err: error }, 'Erro ao listar usuários');
     return res.status(500).json({ error: 'Erro interno ao listar usuários' });
@@ -52,6 +56,10 @@ export const updateUser = async (req: Request, res: Response) => {
 
     if (!existingUser) {
       return res.status(404).json({ error: 'Usuário não encontrado' });
+    }
+
+    if (!canManageUser(req.user, existingUser)) {
+      return res.status(403).json({ error: PROTECTED_ACCOUNT_MESSAGE });
     }
 
     // Prepara os dados para atualização
@@ -109,6 +117,10 @@ export const deleteUser = async (req: Request, res: Response) => {
 
     if (!existingUser) {
       return res.status(404).json({ error: 'Usuário não encontrado' });
+    }
+
+    if (!canManageUser(req.user, existingUser)) {
+      return res.status(403).json({ error: PROTECTED_ACCOUNT_MESSAGE });
     }
 
     // Não permite deletar o próprio usuário Logado (opcional mas recomendado)

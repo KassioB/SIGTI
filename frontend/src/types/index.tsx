@@ -59,6 +59,8 @@ export type UserT = {
   setor: 'ADMIN' | 'GESTAO'
   ativo: boolean
   password?: string
+  /** A conta logada não pode alterar esta (contas originais, na demonstração) */
+  protegido?: boolean
 }
 
 type Column = {

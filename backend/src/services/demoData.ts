@@ -17,6 +17,12 @@ const CHECK_EVERY = HOUR;
 
 export const isDemoEnabled = () => process.env.DEMO_LOGIN === 'true';
 
+// Contas usadas pelos botões de demonstração da tela de login
+export const DEMO_ACCOUNTS = {
+  ADMIN: { username: 'demo.admin', nome: 'Administrador (demo)' },
+  GESTAO: { username: 'demo.usuario', nome: 'Usuário comum (demo)' },
+} as const;
+
 const PRIORITIES = [
   { value: 'Crítica', weight: 1 },
   { value: 'Alta', weight: 3 },

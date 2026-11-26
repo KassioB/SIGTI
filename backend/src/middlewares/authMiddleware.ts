@@ -18,7 +18,10 @@ declare global {
     interface Request {
       user?: {
         id: string
+        username: string
         setor: string
+        /** null = conta original (script, seed ou demonstração) */
+        createdBy: string | null
       }
     }
   }
@@ -81,8 +84,10 @@ export const authMiddleware = async (
 
           select: {
             id: true,
+            username: true,
             setor: true,
             ativo: true,
+            createdBy: true,
           },
         }
       )
