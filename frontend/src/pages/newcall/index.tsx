@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import axios from "axios";
 import {
   MdOutlineFileUpload,
@@ -45,15 +46,26 @@ const priorities = [
 
 const CLASSIFICATION_OPTIONS = ["Erro", "Dúvida", "Solicitação", "Configuração", "Outros"];
 
+const NO_ITEMS: never[] = [];
+
+/** Lista de apoio do formulário (solicitantes, categorias, equipamentos), recarregada após um cadastro */
+function useLookupList<T>(path: string) {
+  const { data, refetch } = useQuery({
+    queryKey: ["lookup", path],
+    queryFn: async () => (await api.get<T[]>(path)).data,
+  });
+  return { items: data ?? (NO_ITEMS as T[]), reload: () => void refetch() };
+}
+
 const NewCall = () => {
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [file, setFile] = useState<File | null>(null);
   const [isRequesterModalOpen, setIsRequesterModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [isEquipmentModalOpen, setIsEquipmentModalOpen] = useState(false);
-  const [requesters, setRequesters] = useState<RequesterT[]>([]);
-  const [categories, setCategories] = useState<CategoryT[]>([]);
-  const [equipments, setEquipments] = useState<EquipmentT[]>([]);
+  const { items: requesters, reload: reloadRequesters } = useLookupList<RequesterT>("/requesters");
+  const { items: categories, reload: reloadCategories } = useLookupList<CategoryT>("/categories");
+  const { items: equipments, reload: reloadEquipments } = useLookupList<EquipmentT>("/equipments");
   const [requesterSearch, setRequesterSearch] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
   const [equipmentSearch, setEquipmentSearch] = useState("");
@@ -65,39 +77,6 @@ const NewCall = () => {
   const navigate = useNavigate();
   const { showMessage } = useToast();
   const { createTicket } = useTicketMutations();
-
-  const fetchRequesters = useCallback(async () => {
-    try {
-      const response = await api.get("/requesters");
-      setRequesters(response.data);
-    } catch (error) {
-      console.error("Erro ao buscar solicitantes:", error);
-    }
-  }, []);
-
-  const fetchCategories = useCallback(async () => {
-    try {
-      const response = await api.get("/categories");
-      setCategories(response.data);
-    } catch (error) {
-      console.error("Erro ao buscar categorias:", error);
-    }
-  }, []);
-
-  const fetchEquipments = useCallback(async () => {
-    try {
-      const response = await api.get("/equipments");
-      setEquipments(response.data);
-    } catch (error) {
-      console.error("Erro ao buscar equipamentos:", error);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchRequesters();
-    fetchCategories();
-    fetchEquipments();
-  }, [fetchRequesters, fetchCategories, fetchEquipments]);
 
   useEffect(() => {
     const handleClickOutside = () => {
@@ -144,12 +123,12 @@ const NewCall = () => {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<FormData>();
 
-  const selectedPriority = watch("prioridade", "Baixa");
+  const selectedPriority = useWatch({ control, name: "prioridade", defaultValue: "Baixa" });
 
   const onSubmit = async (data: FormData) => {
     try {
@@ -602,17 +581,17 @@ const NewCall = () => {
       <RequesterModal
         isOpen={isRequesterModalOpen}
         onClose={() => setIsRequesterModalOpen(false)}
-        onSuccess={fetchRequesters}
+        onSuccess={reloadRequesters}
       />
       <CategoryModal
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
-        onSuccess={fetchCategories}
+        onSuccess={reloadCategories}
       />
       <EquipmentModal
         isOpen={isEquipmentModalOpen}
         onClose={() => setIsEquipmentModalOpen(false)}
-        onSuccess={fetchEquipments}
+        onSuccess={reloadEquipments}
       />
     </div>
   );

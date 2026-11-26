@@ -12,6 +12,7 @@ export default defineConfig({
   schema: isSqlite ? "prisma/sqlite/schema.prisma" : "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    seed: "tsx src/scripts/seed.ts",
   },
   datasource: {
     url: databaseUrl,

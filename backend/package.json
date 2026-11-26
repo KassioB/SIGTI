@@ -9,7 +9,8 @@
     "build": "tsc",
     "postinstall": "prisma generate",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:deploy": "prisma migrate deploy && node dist/scripts/seed.js"
   },
   "keywords": [],
   "author": "",
@@ -46,12 +47,10 @@
     "supertest": "^7.2.2",
     "vitest": "^4.1.7"
   },
-  "prisma": {
-    "seed": "tsx src/scripts/seed.ts"
-  },
   "overrides": {
     "@prisma/config": {
-      "deepmerge-ts": "^8.0.2"
+      "deepmerge-ts": "^8.0.2",
+      "effect": "^3.22.5"
     }
   }
 }

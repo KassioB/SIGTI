@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
+import axios from "axios"
 import { MdSearch, MdEdit, MdDelete, MdPerson, MdEmail, MdBusiness, MdBadge, MdSecurity } from "react-icons/md"
 import { getUsers, deleteUser } from "../../services/users"
 
@@ -56,9 +57,9 @@ const Users = () => {
       await deleteUser(userToDelete.id)
       showMessage("Usuário removido com sucesso!", "success")
       fetchUsers()
-    } catch (error: any) {
+    } catch (error) {
       console.error("Erro ao deletar usuário:", error)
-      const errorMsg = error.response?.data?.error || "Erro ao deletar usuário"
+      const errorMsg = (axios.isAxiosError(error) && error.response?.data?.error) || "Erro ao deletar usuário"
       showMessage(errorMsg, "error")
     } finally {
       setUserToDelete(null)

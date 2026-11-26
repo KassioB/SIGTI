@@ -26,10 +26,14 @@ export function DateRangePicker({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
 
-  useEffect(() => {
-    setTempStart(dateRange.startDate || '');
-    setTempEnd(dateRange.endDate || '');
-  }, [dateRange.startDate, dateRange.endDate]);
+  // Ao abrir, os campos personalizados partem do período em vigor
+  const toggle = () => {
+    if (!isOpen) {
+      setTempStart(dateRange.startDate || '');
+      setTempEnd(dateRange.endDate || '');
+    }
+    setIsOpen(!isOpen);
+  };
 
   useEffect(() => {
     if (isOpen && buttonRef.current) {
@@ -140,7 +144,7 @@ export function DateRangePicker({
     <div className="relative">
       <button
         ref={buttonRef}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggle}
         className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:border-slate-300 hover:shadow-sm transition-all duration-200"
         aria-label={`Selecionar período de data. Currently: ${getDisplayText()}`}
         aria-haspopup="true"

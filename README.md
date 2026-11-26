@@ -1,4 +1,6 @@
-#  SIGTI - Sistema de Gestão de Chamados de TI
+<p align="center"><img src="brand/atendo-logo.svg" alt="Atendo" height="64"></p>
+
+#  Atendo (SIGTI) - Sistema de Gestão de Chamados de TI
 
 Sistema desenvolvido para gerenciamento de chamados internos do setor de TI do Laboratório Martins Pinto.
 
@@ -75,7 +77,7 @@ npx prisma db seed
 npm run dev
 ```
 
-O seed cria os usuários `admin` (senha `admin123`) e `gestao` (senha `gestao123`), além de categorias, equipamentos, solicitantes e chamados de exemplo.
+O seed cria categorias, equipamentos, solicitantes e chamados de exemplo e, fora de produção, os usuários `admin` (senha `admin123`) e `gestao` (senha `gestao123`).
 
 ### 3. Frontend
 
@@ -110,31 +112,23 @@ Executados dentro de `backend/`:
 | ------- | --------- |
 | `npm test` | Roda os testes |
 | `npx tsx src/scripts/createUser.ts <usuario> <senha> "<nome>" [SETOR]` | Cria ou atualiza um usuário |
-| `npx tsx src/scripts/seedDemo.ts [quantidade] [dias]` | Gera chamados de exemplo (`DEMO-*`) para popular o painel |
+| `npx tsx src/scripts/seedDemo.ts [quantidade] [dias]` | Gera chamados de exemplo (`DEMO-*`) para popular o painel. Com `DEMO_LOGIN=true` o servidor faz isso sozinho quando os dados passam de um dia |
 
 ---
 
-##  Publicação
+##  Publicação (Render + Neon)
 
-### Banco de dados (Neon)
+O site roda como **um único serviço** no Render: o backend entrega a API e o frontend compilado no mesmo endereço. Assim o cookie de login é do próprio site e funciona também no Safari e no iPhone, que bloqueiam cookies entre domínios diferentes. A configuração está em [`render.yaml`](render.yaml).
 
-1. Crie o banco no Neon e copie a connection string **direta** (a que não tem `-pooler` no host).
-2. Em `backend/`, com a `DATABASE_URL` apontando para essa connection string, crie as tabelas e o primeiro administrador:
+1. **Banco (Neon):**
+   - Crie um projeto na região *AWS US East 1 (N. Virginia)*, a mesma do serviço no Render.
+   - Copie a connection string com *Connection pooling* **desligado** (sem `-pooler` no host).
+2. **Site (Render):**
+   - Clique em *New → Blueprint* e escolha este repositório.
+   - Cole a connection string quando ele pedir a `DATABASE_URL` e clique em *Apply*.
+   - O build instala as dependências, compila, aplica as migrações e roda o seed base (categorias, equipamentos e solicitantes). Em produção, os usuários padrão de senha conhecida não são criados.
+3. **Seu administrador (opcional):** em `backend/`, com a `DATABASE_URL` do Neon, rode `npx tsx src/scripts/createUser.ts <usuario> <senha> "<nome>" ADMIN`.
 
-```bash
-npx prisma migrate deploy
-npx tsx src/scripts/createUser.ts <usuario> <senha> "<nome>" ADMIN
-```
+Com `DEMO_LOGIN=true`, os chamados `DEMO-*` são gerados de novo quando passam de um dia: o servidor confere isso ao iniciar e depois de hora em hora. Assim a demonstração sempre mostra dados "de hoje". O que os visitantes mudarem nesses chamados é desfeito na renovação.
 
-Não rode o seed em produção sem trocar as senhas padrão.
-
-### Backend
-
-- **Build:** `npm install && npm run build`
-- **Start:** `npm start`
-- **Variáveis:** `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (URL do frontend, sem `/` no final) e `NODE_ENV=production`; `DEMO_LOGIN=true` para mostrar os botões de demonstração
-
-### Frontend
-
-- **Build:** `npm run build` (gera a pasta `dist`)
-- **Variável:** `VITE_API_URL` (URL do backend terminando em `/api`)
+No plano gratuito, o serviço hiberna depois de 15 minutos sem visitas, e o primeiro acesso seguinte demora cerca de 1 minuto.

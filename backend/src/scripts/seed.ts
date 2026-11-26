@@ -512,7 +512,12 @@ async function seedTickets() {
 async function main() {
   console.log('🌱 Iniciando seed do banco...\n');
 
-  await seedUsers();
+  // Os usuários padrão têm senhas conhecidas (admin123...): num servidor público seriam uma porta aberta
+  if (process.env.NODE_ENV === 'production') {
+    console.log('\n👤 Produção: usuários padrão não são criados (crie o seu com src/scripts/createUser.ts)');
+  } else {
+    await seedUsers();
+  }
   await seedCategories();
   await seedEquipments();
   await seedRequesters();

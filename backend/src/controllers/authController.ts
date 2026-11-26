@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { randomBytes } from 'crypto';
 import prisma from '../lib/prisma.js';
 import { logger } from '../lib/logger.js';
+import { isDemoEnabled } from '../services/demoData.js';
 
 const SALT_ROUNDS = 10;
 
@@ -12,8 +13,6 @@ const DEMO_ACCOUNTS = {
   ADMIN: { username: 'demo.admin', nome: 'Administrador (demo)' },
   GESTAO: { username: 'demo.usuario', nome: 'Usuário comum (demo)' },
 } as const;
-
-const isDemoEnabled = () => process.env.DEMO_LOGIN === 'true';
 
 /**
  * Gera o JWT com o setor no payload, grava o cookie de sessão e responde com os dados do usuário.

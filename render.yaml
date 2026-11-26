@@ -1,0 +1,27 @@
+# Deploy no Render (plano gratuito): um único serviço Node entrega a API e o frontend compilado,
+# no mesmo endereço. O banco é PostgreSQL no Neon (DATABASE_URL).
+# No painel do Render: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: atendo
+    runtime: node
+    plan: free
+    region: virginia # mesma região do banco no Neon (AWS us-east-1)
+    buildCommand: >-
+      cd frontend && npm ci --include=dev && npm run build &&
+      cd ../backend && npm ci && npm run build && npm run db:deploy
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: America/Sao_Paulo # horário comercial e gráficos por hora no fuso do Brasil
+      - key: DEMO_LOGIN
+        value: "true" # botões de demonstração na tela de login; dados renovados todo dia
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # pedido na criação: cole a connection string do Neon

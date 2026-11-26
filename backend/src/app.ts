@@ -23,6 +23,9 @@ dotenv.config();
 
 const app = express();
 
+// Atrás do proxy da hospedagem: o IP real do visitante vem no X-Forwarded-For (usado pelo rate limit)
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(pinoHttp({ logger }));
 app.use(cors({
@@ -74,6 +77,23 @@ app.get('/api/archive/:file', authMiddleware, (req, res) => {
     return res.status(500).json({ error: 'Erro interno' });
   }
 });
+
+// Em produção o backend também entrega o frontend compilado: mesma origem, sem CORS nem cookies de terceiros
+const frontendDir = path.resolve(process.cwd(), process.env.FRONTEND_DIST || '../frontend/dist');
+if (process.env.NODE_ENV === 'production' && fs.existsSync(path.join(frontendDir, 'index.html'))) {
+  app.use(express.static(frontendDir, {
+    index: false,
+    setHeaders: (res, file) => {
+      // Os arquivos de assets/ têm hash no nome: podem ficar em cache para sempre
+      if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    },
+  }));
+  // Rotas do React (/dashboard/fila etc.) recebem o index.html; o roteador do frontend cuida do resto
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(frontendDir, 'index.html'));
+  });
+}
 
 app.use(errorHandler);
 
