@@ -27,4 +27,14 @@ export const authService = {
   logout: async (): Promise<void> => {
     await api.post('/auth/logout');
   },
+
+  demoStatus: async (): Promise<boolean> => {
+    const { data } = await api.get<{ enabled: boolean }>('/auth/demo');
+    return data.enabled;
+  },
+
+  demoLogin: async (setor: Setor): Promise<LoginResponse> => {
+    const { data } = await api.post<LoginResponse>('/auth/demo', { setor });
+    return data;
+  },
 };

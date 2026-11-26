@@ -1,13 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 import { IoEyeOff, IoEye } from "react-icons/io5";
-import { FiUser, FiLock, FiArrowRight } from "react-icons/fi";
+import { FiUser, FiLock, FiArrowRight, FiShield } from "react-icons/fi";
 import { MdOutlineViewKanban, MdOutlineInsights, MdOutlineBolt } from "react-icons/md";
 import axios from "axios";
 import { Brand, APP_NAME } from "../../components/Brand";
+import { authService, type Setor } from "../../services/auth";
 
 type LoginFormData = {
   login: string;
@@ -25,11 +26,25 @@ const inputClass =
 
 const FieldError = () => <p className="text-xs text-rose-500 font-medium">Campo obrigatório</p>;
 
+const Spinner = () => (
+  <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+  </svg>
+);
+
+const demoAccounts: { setor: Setor; label: string; text: string; icon: ReactNode }[] = [
+  { setor: "ADMIN", label: "Entrar como administrador", text: "Acesso completo, com usuários e arquivados", icon: <FiShield /> },
+  { setor: "GESTAO", label: "Entrar como usuário comum", text: "Abre e acompanha chamados", icon: <FiUser /> },
+];
+
 export default function Login() {
   const { showMessage } = useToast();
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [demoLoading, setDemoLoading] = useState<Setor | null>(null);
 
   const {
     register: registerLogin,
@@ -37,7 +52,7 @@ export default function Login() {
     formState: { errors: errorsLogin },
   } = useForm<LoginFormData>();
 
-  const { login, isAuthenticated } = useAuth();
+  const { login, loginDemo, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,15 +66,27 @@ export default function Login() {
     return () => clearTimeout(timer);
   }, []);
 
+  // Os botões de demonstração só aparecem se o backend estiver com DEMO_LOGIN=true
+  useEffect(() => {
+    let active = true;
+    authService
+      .demoStatus()
+      .then((enabled) => {
+        if (active) setDemoEnabled(enabled);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   if (isAuthenticated) return null;
 
-  const handleLogin = async (data: LoginFormData) => {
-    setSubmitting(true);
+  const busy = submitting || demoLoading !== null;
+
+  const enter = async (action: () => Promise<void>) => {
     try {
-      await login({
-        username: data.login,
-        password: data.senha,
-      });
+      await action();
       showMessage("Login realizado com sucesso!", "success");
       navigate("/chamados");
     } catch (error) {
@@ -68,9 +95,19 @@ export default function Login() {
         msg = error.response?.data?.error || msg;
       }
       showMessage(msg, "error");
-    } finally {
-      setSubmitting(false);
     }
+  };
+
+  const handleLogin = async (data: LoginFormData) => {
+    setSubmitting(true);
+    await enter(() => login({ username: data.login, password: data.senha }));
+    setSubmitting(false);
+  };
+
+  const handleDemo = async (setor: Setor) => {
+    setDemoLoading(setor);
+    await enter(() => loginDemo(setor));
+    setDemoLoading(null);
   };
 
   return (
@@ -177,14 +214,11 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={busy}
               className="group w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 px-6 font-semibold text-white shadow-lg shadow-primary/25 transition-all duration-200 hover:bg-primary-dark hover:shadow-primary/35 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {submitting ? (
-                <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
+                <Spinner />
               ) : (
                 <>
                   Entrar
@@ -193,6 +227,36 @@ export default function Login() {
               )}
             </button>
           </form>
+
+          {demoEnabled && (
+            <div className="mt-8">
+              <div className="flex items-center gap-3 text-xs font-medium text-slate-400">
+                <span className="h-px flex-1 bg-slate-200" />
+                ou entre sem senha na demonstração
+                <span className="h-px flex-1 bg-slate-200" />
+              </div>
+              <div className="mt-4 space-y-3">
+                {demoAccounts.map((account) => (
+                  <button
+                    key={account.setor}
+                    type="button"
+                    onClick={() => handleDemo(account.setor)}
+                    disabled={busy}
+                    className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-all duration-200 hover:border-primary/40 hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 text-lg text-primary">
+                      {demoLoading === account.setor ? <Spinner /> : account.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-slate-800">{account.label}</span>
+                      <span className="block text-xs text-slate-500">{account.text}</span>
+                    </span>
+                    <FiArrowRight className="text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <p className="mt-10 text-center text-xs text-slate-400 lg:hidden">
             © {new Date().getFullYear()} {APP_NAME}

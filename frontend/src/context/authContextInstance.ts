@@ -6,6 +6,8 @@ type AuthContextType = {
   loading: boolean;
   isAuthenticated: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
+  /** Entra sem senha na conta de demonstração do setor informado */
+  loginDemo: (setor: Setor) => Promise<void>;
   logout: () => Promise<void>;
   /** Verifica se o usuário logado pertence a algum dos setores informados */
   hasPermission: (...setores: Setor[]) => boolean;

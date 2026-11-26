@@ -62,6 +62,7 @@ JWT_SECRET="troque-por-uma-chave-aleatoria"
 PORT=3001
 CORS_ORIGIN="http://localhost:5173"
 NODE_ENV=development
+DEMO_LOGIN=true
 ```
 
 Instale as dependências, crie o banco local e inicie a API:
@@ -87,6 +88,12 @@ npm run dev
 ```
 
 Acesse http://localhost:5173.
+
+### Acesso de demonstração
+
+Com `DEMO_LOGIN=true`, a tela de login mostra dois botões que entram sem senha: um como administrador (conta `demo.admin`) e outro como usuário comum (conta `demo.usuario`, setor Gestão). As contas são criadas no primeiro acesso e restauradas a cada clique, mesmo que algum visitante as desative ou exclua.
+
+Qualquer pessoa com o link entra como administrador, então só ligue essa opção em um banco de demonstração.
 
 ### Portas utilizadas
 
@@ -125,7 +132,7 @@ Não rode o seed em produção sem trocar as senhas padrão.
 
 - **Build:** `npm install && npm run build`
 - **Start:** `npm start`
-- **Variáveis:** `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (URL do frontend, sem `/` no final) e `NODE_ENV=production`
+- **Variáveis:** `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (URL do frontend, sem `/` no final) e `NODE_ENV=production`; `DEMO_LOGIN=true` para mostrar os botões de demonstração
 
 ### Frontend
 

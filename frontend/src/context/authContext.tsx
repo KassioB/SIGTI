@@ -29,15 +29,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setLoading(false);
   }, []);
 
+  const saveSession = useCallback((sessionUser: UserData) => {
+    localStorage.setItem(USER_KEY, JSON.stringify(sessionUser));
+    setUser(sessionUser);
+  }, []);
+
   const login = useCallback(async (credentials: LoginCredentials) => {
     const response = await authService.login({
       username: credentials.username,
       password: credentials.password,
     });
 
-    localStorage.setItem(USER_KEY, JSON.stringify(response.user));
-    setUser(response.user);
-  }, []);
+    saveSession(response.user);
+  }, [saveSession]);
+
+  const loginDemo = useCallback(async (setor: Setor) => {
+    const response = await authService.demoLogin(setor);
+    saveSession(response.user);
+  }, [saveSession]);
 
   const logout = useCallback(async () => {
     try {
@@ -62,7 +71,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, isAuthenticated, login, logout, hasPermission }}
+      value={{ user, loading, isAuthenticated, login, loginDemo, logout, hasPermission }}
     >
       {children}
     </AuthContext.Provider>
