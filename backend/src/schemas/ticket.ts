@@ -13,6 +13,21 @@ export const createTicketSchema = z.object({
   prioridade: z.string().optional(),
 });
 
+export const PRIORITIES = ['Crítica', 'Alta', 'Média', 'Baixa'] as const;
+
+/** Edição dos dados do chamado; status, arquivamento e comentários têm rotas próprias. */
+export const editTicketSchema = z
+  .object({
+    titulo: z.string().trim().min(1, 'Título é obrigatório').optional(),
+    descricao: z.string().trim().min(1, 'Descrição é obrigatória').optional(),
+    classificacao: z.string().trim().min(1).optional(),
+    prioridade: z.enum(PRIORITIES, { message: 'Prioridade inválida' }).optional(),
+    requesterId: z.string().min(1).optional(),
+    categoryId: z.string().min(1).nullable().optional(),
+    equipmentId: z.string().min(1).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, { message: 'Nada para alterar' });
+
 export const updateTicketSchema = z.object({
   status: z.string().min(1, 'Status é obrigatório'),
   history: z.object({

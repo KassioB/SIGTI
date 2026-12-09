@@ -1,11 +1,11 @@
 import {
-  HiOutlinePlusCircle,
-  HiOutlineCheckCircle,
-  HiOutlineArrowPath,
-  HiOutlineBolt,
-  HiOutlineChatBubbleBottomCenterText,
-  HiOutlineShieldCheck,
-} from 'react-icons/hi2';
+  PiPlusCircleBold,
+  PiCheckCircleBold,
+  PiArrowsClockwiseBold,
+  PiLightningBold,
+  PiChatTextBold,
+  PiShieldCheckBold,
+} from 'react-icons/pi';
 
 import { useDashboard } from '../context';
 import { computeDelta, formatDuration } from '../format';
@@ -31,40 +31,40 @@ export default function Performance() {
         <StatTile
           label="Abertos"
           value={cur.created}
-          icon={<HiOutlinePlusCircle />}
+          icon={<PiPlusCircleBold />}
           delta={computeDelta(cur.created, prev.created, 'none')}
         />
         <StatTile
           label="Finalizados"
           value={cur.resolved}
-          icon={<HiOutlineCheckCircle />}
+          icon={<PiCheckCircleBold />}
           delta={computeDelta(cur.resolved, prev.resolved, 'up')}
         />
         <StatTile
           label="Reabertos"
           value={cur.reopened}
-          icon={<HiOutlineArrowPath />}
+          icon={<PiArrowsClockwiseBold />}
           delta={computeDelta(cur.reopened, prev.reopened, 'down')}
           hint={reopenRate === null ? 'Nenhum finalizado no período' : `${reopenRate}% dos finalizados voltaram`}
         />
         <StatTile
           label="Tempo de resolução"
           value={formatDuration(cur.resolutionMedianHours)}
-          icon={<HiOutlineBolt />}
+          icon={<PiLightningBold />}
           delta={computeDelta(cur.resolutionMedianHours, prev.resolutionMedianHours, 'down')}
           hint="Mediana, da abertura à finalização"
         />
         <StatTile
           label="Primeira resposta"
           value={formatDuration(cur.firstResponseMedianHours)}
-          icon={<HiOutlineChatBubbleBottomCenterText />}
+          icon={<PiChatTextBold />}
           delta={computeDelta(cur.firstResponseMedianHours, prev.firstResponseMedianHours, 'down')}
           hint="Mediana, até sair de Para Fazer"
         />
         <StatTile
           label="Dentro do prazo"
           value={cur.slaCompliance === null ? '—' : `${cur.slaCompliance}%`}
-          icon={<HiOutlineShieldCheck />}
+          icon={<PiShieldCheckBold />}
           delta={computeDelta(cur.slaCompliance, prev.slaCompliance, 'up', 'points')}
           hint="Dos finalizados no período"
         />

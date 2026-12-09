@@ -1,234 +1,556 @@
-import { useState, useEffect, useCallback } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useSearchParams } from "react-router"
+import { Controller, useForm } from "react-hook-form"
 import axios from "axios"
-import { MdSearch, MdEdit, MdDelete, MdPerson, MdEmail, MdBusiness, MdBadge, MdSecurity, MdLockOutline } from "react-icons/md"
-import { getUsers, deleteUser } from "../../services/users"
+import {
+  PiDotsThreeBold,
+  PiEyeBold,
+  PiEyeSlashBold,
+  PiLockSimpleBold,
+  PiMagnifyingGlassBold,
+  PiPencilSimpleBold,
+  PiPlusBold,
+  PiTrashBold,
+  PiUsersBold,
+  PiWarningCircleBold,
+} from "react-icons/pi"
 
-import type { UserT } from "../../types"
-import EditUserModal from "../../components/EditUserModal"
-import DeleteConfirmModal from "../../components/DeleteConfirmModal"
-import { useToast } from "../../hooks/useToast"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { EmptyState } from "@/components/EmptyState"
+import { FacetFilter } from "@/components/FacetFilter"
+import { PageBody, PageHeader } from "@/components/PageHeader"
+import { useAuth } from "@/hooks/useAuth"
+import { useToast } from "@/hooks/useToast"
+import { cn } from "@/lib/utils"
+import { createUser, deleteUser, getUsers, updateUser, type NewUser } from "@/services/users"
+import type { UserT } from "@/types"
+import { getInitials } from "@/utils/initials"
 
+const SETORES: Record<UserT["setor"], { label: string; hint: string; badge: string }> = {
+  ADMIN: { label: "Administrador", hint: "Acesso completo: cadastros, usuários e arquivados", badge: "bg-primary/10 text-primary-dark" },
+  GESTAO: { label: "Gestão", hint: "Abre e acompanha chamados", badge: "bg-slate-100 text-slate-600" },
+}
 
-const Users = () => {
-  const [users, setUsers] = useState<UserT[]>([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState("")
-  const [selectedUser, setSelectedUser] = useState<UserT | null>(null)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
-  const [userToDelete, setUserToDelete] = useState<{ id: string, nome: string } | null>(null)
+const errorMessage = (error: unknown, fallback: string) =>
+  (axios.isAxiosError(error) && error.response?.data?.error) || fallback
 
+export default function Users() {
+  const queryClient = useQueryClient()
   const { showMessage } = useToast()
+  const { user: me } = useAuth()
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState("")
+  const [debounced, setDebounced] = useState("")
+  const [setores, setSetores] = useState<string[]>([])
+  const [editing, setEditing] = useState<UserT | "novo" | null>(() => (params.get("novo") ? "novo" : null))
+  const [removing, setRemoving] = useState<UserT | null>(null)
 
-  const fetchUsers = useCallback(async () => {
-    try {
-      setLoading(true)
-      const data = await getUsers({ nome: search })
-      setUsers(data)
-    } catch (error) {
-      console.error("Erro ao carregar usuários:", error)
-      showMessage("Erro ao carregar lista de usuários", "error")
-    } finally {
-      setLoading(false)
-    }
-  }, [search, showMessage])
+  // Atalho antigo (/cadastro-usuario) chega com ?novo=1: abre o painel e limpa a URL
+  useEffect(() => {
+    if (params.has("novo")) setParams({}, { replace: true })
+  }, [params, setParams])
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchUsers()
-    }, 500)
+    const timer = setTimeout(() => setDebounced(search.trim()), 300)
     return () => clearTimeout(timer)
-  }, [fetchUsers])
+  }, [search])
 
-  const handleEdit = (user: UserT) => {
-    setSelectedUser(user)
-    setIsModalOpen(true)
-  }
+  const { data: users = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["users", debounced],
+    queryFn: () => getUsers({ nome: debounced }),
+    placeholderData: (previous) => previous,
+  })
 
-  const handleDeleteClick = (id: string, nome: string) => {
-    setUserToDelete({ id, nome })
-    setIsDeleteModalOpen(true)
-  }
+  const visible = useMemo(() => users.filter((u) => setores.length === 0 || setores.includes(u.setor)), [users, setores])
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["users"] })
 
-  const handleConfirmDelete = async () => {
-    if (!userToDelete) return
-
-    try {
-      await deleteUser(userToDelete.id)
-      showMessage("Usuário removido com sucesso!", "success")
-      fetchUsers()
-    } catch (error) {
-      console.error("Erro ao deletar usuário:", error)
-      const errorMsg = (axios.isAxiosError(error) && error.response?.data?.error) || "Erro ao deletar usuário"
-      showMessage(errorMsg, "error")
-    } finally {
-      setUserToDelete(null)
-    }
-  }
-
-
-
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteUser(id),
+    onSuccess: () => {
+      showMessage("Usuário removido.", "success")
+      setRemoving(null)
+      refresh()
+    },
+    onError: (error) => showMessage(errorMessage(error, "Não foi possível remover o usuário."), "error"),
+  })
 
   return (
-    <div className="flex flex-col bg-slate-50 min-h-full p-4 md:p-8">
-      {/* Header */}
-      <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 
-            className="text-3xl font-bold text-slate-800 tracking-tight"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            Gestão de Usuários
-          </h1>
-          <p className="text-slate-500 mt-1 font-medium">
-            Pesquise, visualize e edite os usuários cadastrados no sistema.
-          </p>
-        </div>
+    <div className="min-h-full">
+      <PageHeader
+        title="Usuários"
+        description="Quem acessa o Atendo e o que cada pessoa pode fazer."
+        actions={
+          <Button onClick={() => setEditing("novo")}>
+            <PiPlusBold aria-hidden="true" />
+            Novo usuário
+          </Button>
+        }
+      />
 
-        <div className="relative w-full md:w-96 group">
-          <MdSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={22} />
-          <input
-            type="text"
-            placeholder="Buscar por nome..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-white/80 border border-slate-200 rounded-2xl shadow-sm focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all text-slate-700 backdrop-blur-sm"
+      <PageBody className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-xs">
+            <PiMagnifyingGlassBold className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar pelo nome" aria-label="Buscar usuários" className="pl-9" />
+          </div>
+          <FacetFilter
+            title="Perfil"
+            selected={setores}
+            onChange={setSetores}
+            options={(Object.keys(SETORES) as UserT["setor"][]).map((s) => ({
+              value: s,
+              label: SETORES[s].label,
+              count: users.filter((u) => u.setor === s).length,
+            }))}
           />
         </div>
-      </div>
 
-      {/* Users List */}
-      <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200/50 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50/50 border-b border-slate-100">
-                <th className="px-6 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest" style={{ fontFamily: 'var(--font-display)' }}>Usuário</th>
-                <th className="px-6 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest" style={{ fontFamily: 'var(--font-display)' }}>Contato / Depto</th>
-                <th className="px-6 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest" style={{ fontFamily: 'var(--font-display)' }}>Cargo</th>
-                <th className="px-6 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest" style={{ fontFamily: 'var(--font-display)' }}>Setor</th>
-                <th className="px-6 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest" style={{ fontFamily: 'var(--font-display)' }}>Status</th>
-                <th className="px-6 py-5 text-xs font-bold text-slate-400 uppercase tracking-widest text-right" style={{ fontFamily: 'var(--font-display)' }}>Ações</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {loading && users.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                      <p className="text-slate-400 font-medium italic">Carregando usuários...</p>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          {isError ? (
+            <EmptyState
+              tone="error"
+              icon={<PiWarningCircleBold />}
+              title="Não foi possível carregar os usuários"
+              description="Verifique a conexão e tente de novo."
+              action={<Button variant="outline" onClick={() => refetch()}>Tentar de novo</Button>}
+            />
+          ) : isLoading ? (
+            <ListSkeleton />
+          ) : visible.length === 0 ? (
+            <EmptyState
+              icon={<PiUsersBold />}
+              title={debounced || setores.length ? "Ninguém encontrado" : "Nenhum usuário"}
+              description={debounced || setores.length ? "Tente outro nome ou outro perfil." : "Crie a primeira conta de acesso."}
+            />
+          ) : (
+            <>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-5">Usuário</TableHead>
+                      <TableHead className="hidden lg:table-cell">Contato</TableHead>
+                      <TableHead className="w-[150px]">Perfil</TableHead>
+                      <TableHead className="w-[110px]">Situação</TableHead>
+                      <TableHead className="w-[60px] pr-5">
+                        <span className="sr-only">Ações</span>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {visible.map((u) => (
+                      <TableRow key={u.id}>
+                        <TableCell className="pl-5">
+                          <UserName user={u} isMe={u.id === me?.id} />
+                        </TableCell>
+                        <TableCell className="hidden max-w-[260px] lg:table-cell">
+                          <span className="block truncate text-slate-700">{u.email || <span className="text-slate-400">Sem e-mail</span>}</span>
+                          {(u.departamento || u.cargo) && (
+                            <span className="block truncate text-xs text-slate-500">{[u.cargo, u.departamento].filter(Boolean).join(" · ")}</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <SetorBadge setor={u.setor} />
+                        </TableCell>
+                        <TableCell>
+                          {u.ativo ? (
+                            <span className="text-sm text-slate-600">Ativo</span>
+                          ) : (
+                            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">Inativo</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="pr-5 text-right">
+                          <RowActions user={u} isMe={u.id === me?.id} onEdit={() => setEditing(u)} onRemove={() => setRemoving(u)} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              <ul className="divide-y divide-slate-100 md:hidden">
+                {visible.map((u) => (
+                  <li key={u.id} className="flex items-center gap-3 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <UserName user={u} isMe={u.id === me?.id} />
+                      <p className="mt-1.5 flex items-center gap-2 pl-11">
+                        <SetorBadge setor={u.setor} />
+                        {!u.ativo && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">Inativo</span>}
+                      </p>
                     </div>
-                  </td>
-                </tr>
-              ) : users.length > 0 ? (
-                users.map((user) => (
-                  <tr key={user.id} className="hover:bg-primary/5 transition-colors group">
-                    <td className="px-6 py-5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center text-primary font-bold border border-primary/20 shadow-sm">
-                          {user.nome.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="font-bold text-slate-800 group-hover:text-primary transition-colors">{user.nome}</p>
-                          <p className="text-xs text-slate-400 font-medium">@{user.username}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 text-sm text-gray-600">
-                          <MdEmail className="text-gray-400" />
-                          <span>{user.email || 'N/A'}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                          <MdBusiness className="text-gray-400" />
-                          <span>{user.departamento || 'Sem depto.'}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">
-                      <div className="flex items-center gap-1.5 text-sm text-gray-700">
-                        <MdBadge className="text-gray-400" />
-                        <span>{user.cargo || 'Não informado'}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">
-                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
-                          user.setor === 'ADMIN'
-                            ? 'bg-purple-100 text-purple-700'
-                            : 'bg-primary/10 text-primary'
-                        }`}>
-                        {user.setor === 'ADMIN' ? <MdSecurity size={14} /> : <MdPerson size={14} />}
-                        {user.setor}
-                      </span>
-                    </td>
-                    <td className="px-6 py-5">
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${user.ativo ? 'text-green-600' : 'text-red-500'
-                        }`}>
-                        <span className={`w-2 h-2 rounded-full ${user.ativo ? 'bg-green-500' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]'}`} />
-                        {user.ativo ? 'Ativo' : 'Inativo'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-5 text-right">
-                      {user.protegido ? (
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-500"
-                          title="Conta protegida na demonstração: só as contas criadas pela tela de cadastro podem ser alteradas"
-                        >
-                          <MdLockOutline size={14} aria-hidden="true" />
-                          Protegida
-                        </span>
-                      ) : (
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => handleEdit(user)}
-                          className="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                          title="Editar usuário"
-                        >
-                          <MdEdit size={20} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteClick(user.id, user.nome)}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-100 rounded-xl transition-all"
-                          title="Deletar usuário"
-                        >
-                          <MdDelete size={20} />
-                        </button>
-                      </div>
-                      )}
-                    </td>
+                    <RowActions user={u} isMe={u.id === me?.id} onEdit={() => setEditing(u)} onRemove={() => setRemoving(u)} />
+                  </li>
+                ))}
+              </ul>
 
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center text-gray-400 italic">
-                    Nenhum usuário encontrado para "{search}".
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              <footer className="border-t border-slate-100 px-5 py-3 text-sm tabular-nums text-slate-500">
+                {visible.length} {visible.length === 1 ? "usuário" : "usuários"}
+              </footer>
+            </>
+          )}
         </div>
-      </div>
+      </PageBody>
 
-      <EditUserModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        user={selectedUser}
-        onUpdate={fetchUsers}
-      />
+      <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+          <SheetHeader className="border-b border-slate-200 px-6 pb-4 pt-6 text-left">
+            <SheetTitle>{editing === "novo" ? "Novo usuário" : "Editar usuário"}</SheetTitle>
+            <SheetDescription>
+              {editing === "novo" ? "A pessoa entra com o usuário e a senha definidos aqui." : "Deixe a senha em branco para manter a atual."}
+            </SheetDescription>
+          </SheetHeader>
+          {editing && (
+            <UserForm
+              key={editing === "novo" ? "novo" : editing.id}
+              user={editing === "novo" ? null : editing}
+              onCancel={() => setEditing(null)}
+              onSaved={() => {
+                setEditing(null)
+                refresh()
+              }}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
 
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={handleConfirmDelete}
-        userName={userToDelete?.nome || ""}
-      />
+      <AlertDialog open={removing !== null} onOpenChange={(open) => !open && setRemoving(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover {removing?.nome}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              A conta deixa de existir e a pessoa perde o acesso. Para só bloquear o acesso, edite e marque como inativa.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault()
+                if (removing) remove.mutate(removing.id)
+              }}
+              disabled={remove.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {remove.isPending ? "Removendo..." : "Remover usuário"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
 
+function UserName({ user, isMe }: { user: UserT; isMe: boolean }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <Avatar className="size-8">
+        <AvatarFallback>{getInitials(user.nome)}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0">
+        <p className="flex items-center gap-1.5 truncate font-medium text-slate-900">
+          <span className="truncate">{user.nome}</span>
+          {isMe && <span className="shrink-0 text-xs font-normal text-slate-400">(você)</span>}
+          {user.protegido && !isMe && (
+            <PiLockSimpleBold className="shrink-0 text-slate-400" aria-label="Conta protegida" title="Conta protegida: não pode ser alterada" />
+          )}
+        </p>
+        <p className="truncate text-xs text-slate-500">@{user.username}</p>
+      </div>
+    </div>
+  )
+}
 
-export default Users
+function SetorBadge({ setor }: { setor: UserT["setor"] }) {
+  return <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-semibold", SETORES[setor].badge)}>{SETORES[setor].label}</span>
+}
+
+function RowActions({ user, isMe, onEdit, onRemove }: { user: UserT; isMe: boolean; onEdit: () => void; onRemove: () => void }) {
+  const locked = !!user.protegido
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className="w-9 px-0" aria-label={`Ações de ${user.nome}`}>
+          <PiDotsThreeBold className="!size-5" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        {locked && <p className="px-2 py-1.5 text-xs text-slate-500">Conta protegida: não pode ser alterada.</p>}
+        <DropdownMenuItem onSelect={onEdit} disabled={locked}>
+          <PiPencilSimpleBold aria-hidden="true" />
+          Editar
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={onRemove}
+          disabled={locked || isMe}
+          className="text-destructive focus:bg-critical-soft focus:text-destructive"
+        >
+          <PiTrashBold aria-hidden="true" />
+          Remover
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+type FormValues = {
+  nome: string
+  username: string
+  email: string
+  departamento: string
+  cargo: string
+  setor: UserT["setor"] | ""
+  password: string
+  confirmar: string
+  ativo: boolean
+}
+
+const errorClass = "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/10"
+
+function UserForm({ user, onCancel, onSaved }: { user: UserT | null; onCancel: () => void; onSaved: () => void }) {
+  const { showMessage } = useToast()
+  const isNew = user === null
+  const [showPassword, setShowPassword] = useState(false)
+  const {
+    register,
+    control,
+    handleSubmit,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    defaultValues: {
+      nome: user?.nome ?? "",
+      username: user?.username ?? "",
+      email: user?.email ?? "",
+      departamento: user?.departamento ?? "",
+      cargo: user?.cargo ?? "",
+      setor: user?.setor ?? "",
+      password: "",
+      confirmar: "",
+      ativo: user?.ativo ?? true,
+    },
+  })
+
+  const onSubmit = async (values: FormValues) => {
+    const common = {
+      nome: values.nome.trim(),
+      email: values.email.trim() || undefined,
+      departamento: values.departamento.trim() || undefined,
+      cargo: values.cargo.trim() || undefined,
+      setor: values.setor as UserT["setor"],
+    }
+    try {
+      if (isNew) {
+        const payload: NewUser = { ...common, username: values.username.trim(), password: values.password }
+        await createUser(payload)
+        showMessage(`Conta de ${common.nome} criada.`, "success")
+      } else {
+        await updateUser(user.id, { ...common, ativo: values.ativo, ...(values.password && { password: values.password }) })
+        showMessage("Alterações salvas.", "success")
+      }
+      onSaved()
+    } catch (error) {
+      showMessage(errorMessage(error, "Não foi possível salvar o usuário."), "error")
+    }
+  }
+
+  const field = (name: keyof FormValues, label: string, input: ReactNode, hint?: string) => (
+    <div className="grid gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={`usuario-${name}`}>{label}</Label>
+        {hint && <span className="text-xs text-slate-400">{hint}</span>}
+      </div>
+      {input}
+      {errors[name] && <p className="text-xs font-medium text-destructive">{errors[name]?.message}</p>}
+    </div>
+  )
+
+  return (
+    <>
+      <form id="usuario-form" onSubmit={handleSubmit(onSubmit)} noValidate className="grid flex-1 content-start gap-4 overflow-y-auto px-6 py-5">
+        {field(
+          "nome",
+          "Nome",
+          <Input
+            id="usuario-nome"
+            autoFocus
+            placeholder="Nome completo"
+            className={cn(errors.nome && errorClass)}
+            {...register("nome", { validate: (v) => v.trim().length > 0 || "Informe o nome." })}
+          />,
+        )}
+
+        {isNew ? (
+          field(
+            "username",
+            "Usuário",
+            <Input
+              id="usuario-username"
+              placeholder="nome.sobrenome"
+              autoComplete="off"
+              className={cn(errors.username && errorClass)}
+              {...register("username", {
+                required: "Informe o usuário.",
+                minLength: { value: 3, message: "Use pelo menos 3 caracteres." },
+                pattern: { value: /^[a-zA-Z0-9._-]+$/, message: "Só letras, números, ponto, hífen e sublinhado." },
+              })}
+            />,
+            "Usado para entrar",
+          )
+        ) : (
+          <div className="grid gap-1.5">
+            <span className="text-sm font-medium">Usuário</span>
+            <p className="flex h-10 items-center rounded-xl bg-slate-50 px-3 text-sm text-slate-600">@{user.username}</p>
+          </div>
+        )}
+
+        {field(
+          "setor",
+          "Perfil",
+          <Controller
+            control={control}
+            name="setor"
+            rules={{ required: "Escolha o perfil." }}
+            render={({ field: f }) => (
+              <Select value={f.value} onValueChange={f.onChange}>
+                <SelectTrigger id="usuario-setor" className={cn(errors.setor && "border-destructive")}>
+                  <SelectValue placeholder="Escolha" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(SETORES) as UserT["setor"][]).map((s) => (
+                    <SelectItem key={s} value={s}>
+                      <span className="block font-medium">{SETORES[s].label}</span>
+                      <span className="block text-xs text-slate-500">{SETORES[s].hint}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />,
+        )}
+
+        {field(
+          "email",
+          "E-mail",
+          <Input
+            id="usuario-email"
+            type="email"
+            placeholder="nome@empresa.com.br"
+            className={cn(errors.email && errorClass)}
+            {...register("email", { pattern: { value: /^\S+@\S+\.\S+$/, message: "E-mail inválido." } })}
+          />,
+          "Opcional",
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("cargo", "Cargo", <Input id="usuario-cargo" placeholder="Ex.: Analista" {...register("cargo")} />, "Opcional")}
+          {field("departamento", "Departamento", <Input id="usuario-departamento" placeholder="Ex.: TI" {...register("departamento")} />, "Opcional")}
+        </div>
+
+        {field(
+          "password",
+          isNew ? "Senha" : "Nova senha",
+          <div className="relative">
+            <Input
+              id="usuario-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder={isNew ? "Pelo menos 8 caracteres" : "Em branco mantém a atual"}
+              className={cn("pr-11", errors.password && errorClass)}
+              {...register("password", {
+                required: isNew ? "Defina uma senha." : false,
+                minLength: { value: 8, message: "Use pelo menos 8 caracteres." },
+              })}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+            >
+              {showPassword ? <PiEyeSlashBold aria-hidden="true" /> : <PiEyeBold aria-hidden="true" />}
+            </button>
+          </div>,
+        )}
+
+        {isNew &&
+          field(
+            "confirmar",
+            "Confirmar senha",
+            <Input
+              id="usuario-confirmar"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              className={cn(errors.confirmar && errorClass)}
+              {...register("confirmar", { validate: (v) => v === getValues("password") || "As senhas não conferem." })}
+            />,
+          )}
+
+        {!isNew && (
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 px-4 py-3">
+            <div>
+              <Label htmlFor="usuario-ativo">Acesso ativo</Label>
+              <p className="text-xs text-slate-500">Desligado, a pessoa não consegue entrar.</p>
+            </div>
+            <Controller
+              control={control}
+              name="ativo"
+              render={({ field: f }) => <Switch id="usuario-ativo" checked={f.value} onCheckedChange={f.onChange} />}
+            />
+          </div>
+        )}
+      </form>
+      <SheetFooter className="gap-2 border-t border-slate-200 px-6 py-4 sm:gap-0">
+        <Button variant="outline" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" form="usuario-form" disabled={isSubmitting}>
+          {isSubmitting ? "Salvando..." : isNew ? "Criar usuário" : "Salvar"}
+        </Button>
+      </SheetFooter>
+    </>
+  )
+}
+
+function ListSkeleton() {
+  return (
+    <div className="divide-y divide-slate-100" aria-label="Carregando usuários">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+          <Skeleton className="size-8 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-3 w-1/6" />
+          </div>
+          <Skeleton className="h-5 w-24 rounded-full" />
+        </div>
+      ))}
+    </div>
+  )
+}

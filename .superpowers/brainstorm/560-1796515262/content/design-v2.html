@@ -1,0 +1,552 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+.wrap{max-width:1180px}
+.lead{font-size:.88rem;color:var(--text-secondary);margin:-.75rem 0 1.25rem;max-width:920px}
+.frame{background:#DEDEE8;border-radius:14px;padding:20px;margin-bottom:.6rem}
+.cap{font-size:.85rem;color:var(--text-secondary);margin-bottom:2.2rem;max-width:980px;line-height:1.55}
+.cap b{color:var(--text-primary)}
+h3.sh{margin:1.6rem 0 .6rem}
+
+/* ===== tokens da marca Atendo (iguais a src/index.css) ===== */
+.mk,.kit{--pri:#4F46C8;--pri-d:#342C96;--pri-l:#7066E2;--pri-soft:#EEEDFC;--pri-text:#3F37B5;--acc:#22B8A7;--ink:#17152B;
+  --n50:#F7F7FA;--n100:#EFEFF4;--n200:#E3E3EB;--n300:#CDCDD9;--n400:#9D9DB0;--n500:#6F6F84;--n600:#55556A;--n700:#404054;--n800:#2B2A3D;--n900:#1C1B2A;--page:#F5F5F9;
+  font-family:Inter,system-ui,sans-serif;color:var(--n900);text-align:left;line-height:1.4}
+.mk *,.kit *{box-sizing:border-box}
+.mk{display:flex;height:600px;border-radius:12px;overflow:hidden;font-size:12px;box-shadow:0 12px 32px rgba(23,21,43,.16);background:var(--page);position:relative}
+.ic{width:15px;height:15px;flex-shrink:0;display:block}
+.ic.s{width:13px;height:13px}
+
+/* sidebar */
+.sb{width:200px;flex-shrink:0;display:flex;flex-direction:column;padding:14px 10px;background:var(--ink);color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font-family:Manrope,sans-serif;font-weight:800;font-size:17px;letter-spacing:-.04em;padding:2px 8px 14px}
+.logo svg{width:24px;height:24px;display:block}
+.cta{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:12px;background:var(--pri);font-weight:600;font-size:12px;margin-bottom:6px}
+.sec{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;padding:14px 10px 6px;font-weight:600;color:rgba(255,255,255,.36)}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;margin-bottom:2px;font-weight:500;position:relative;color:rgba(255,255,255,.64)}
+.nav.on{background:rgba(255,255,255,.08);color:#fff}
+.nav.on::before{content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+.nav .cnt{margin-left:auto;font-size:10px;font-weight:600;padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+.nav.soon{color:rgba(255,255,255,.34)}
+.nav.soon em{margin-left:auto;font-style:normal;font-size:9px;border:1px dashed rgba(255,255,255,.3);border-radius:6px;padding:0 5px}
+.me{margin-top:auto;display:flex;align-items:center;gap:9px;padding:10px 8px 2px;border-top:1px solid rgba(255,255,255,.08)}
+.me .nm{font-weight:600;font-size:11.5px}.me .rl{font-size:9.5px;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase}
+.me .out{margin-left:auto;color:rgba(255,255,255,.45)}
+
+/* comum */
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;flex-shrink:0}
+.av.me1{background:#2B2A3D;color:#fff;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.av.lt{background:var(--n100);color:var(--n700)}
+.av.xs{width:20px;height:20px;font-size:8px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.ph{background:#fff;border-bottom:1px solid var(--n200);padding:14px 22px 0;flex-shrink:0}
+.ph .row{display:flex;align-items:flex-end;gap:12px}
+.ph h1{font-family:Manrope,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.025em;margin:0;line-height:1.2}
+.ph .sub{font-size:11.5px;color:var(--n500);margin-top:2px}
+.ph .ml{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:4px;margin-top:12px}
+.tabs span{padding:8px 10px 10px;font-weight:600;font-size:11.5px;color:var(--n500);border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px}
+.tabs span.on{color:var(--pri);border-color:var(--pri)}
+.tabs i{font-style:normal;font-weight:600;font-size:10px;background:var(--n100);color:var(--n600);border-radius:9px;padding:0 6px;font-variant-numeric:tabular-nums}
+.tabs span.on i{background:var(--pri-soft);color:var(--pri-text)}
+.content{padding:16px 22px;flex:1;overflow:hidden}
+
+/* controles (Forma e escala: rounded-xl, h-10) */
+.btn{height:34px;padding:0 13px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:11.5px;white-space:nowrap;border:1px solid transparent}
+.btn.pri{background:var(--pri);color:#fff;box-shadow:0 1px 2px rgba(23,21,43,.12)}
+.btn.out{background:#fff;color:var(--n800);border-color:var(--n200);box-shadow:0 1px 2px rgba(23,21,43,.04)}
+.btn.gh{color:var(--n700)}
+.btn.sec2{background:var(--n100);color:var(--n800)}
+.btn.des{background:#DC2626;color:#fff}
+.btn.ic-only{width:34px;padding:0;justify-content:center}
+.inp{height:34px;border-radius:12px;border:1px solid var(--n200);background:#fff;display:flex;align-items:center;gap:7px;padding:0 11px;color:var(--n400);font-size:11.5px}
+.inp.focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(79,70,200,.12);color:var(--n900)}
+.inp .kb{margin-left:auto;font-size:9.5px;border:1px solid var(--n200);border-radius:5px;padding:0 4px;color:var(--n500);background:var(--n50)}
+.fac{height:30px;border-radius:10px;border:1px dashed var(--n300);background:#fff;display:inline-flex;align-items:center;gap:5px;padding:0 10px;font-size:11px;font-weight:500;color:var(--n700)}
+.fac.set{border-style:solid;border-color:#CFCBF6;background:var(--pri-soft);color:var(--pri-text);font-weight:600}
+.fac.set b{background:#fff;border-radius:6px;padding:0 5px;font-size:10px}
+.tg{display:inline-flex;background:var(--n100);border-radius:12px;padding:3px;gap:2px}
+.tg span{height:26px;padding:0 10px;border-radius:9px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--n500)}
+.tg span.on{background:#fff;color:var(--n900);box-shadow:0 1px 2px rgba(23,21,43,.1)}
+.sw{width:28px;height:16px;border-radius:9px;background:var(--n300);position:relative;display:inline-block;flex-shrink:0}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on{background:var(--pri)}.sw.on::after{left:14px}
+.cbx{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--n300);background:#fff;display:inline-block;flex-shrink:0}
+
+/* superfícies (rounded-2xl, borda, shadow-sm) */
+.card{background:#fff;border:1px solid var(--n200);border-radius:16px;box-shadow:0 1px 2px rgba(23,21,43,.05)}
+.card .hd{display:flex;align-items:flex-start;gap:10px;padding:13px 16px 0}
+.card .hd h4{font-family:Manrope,sans-serif;font-weight:700;font-size:13px;margin:0;letter-spacing:-.01em}
+.card .hd p{font-size:10.5px;color:var(--n500);margin:2px 0 0}
+.card .bd{padding:12px 16px 14px}
+
+/* badges semânticos */
+.bdg{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:7px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.bdg i{width:6px;height:6px;border-radius:2px;display:block}
+.p-cri{background:#FEECEC;color:#B42318}.p-cri i{background:#DC2626}
+.p-alt{background:#FEF0E7;color:#B54708}.p-alt i{background:#EA580C}
+.p-med{background:#FEF7DC;color:#8F6400}.p-med i{background:#EAB308}
+.p-bai{background:var(--n100);color:var(--n600)}.p-bai i{background:var(--n400)}
+.s-todo{background:var(--n100);color:var(--n700)}
+.s-prog{background:var(--pri-soft);color:var(--pri-text)}
+.s-wait{background:#FFF4DB;color:#975A00}
+.s-done{background:#E3F6EC;color:#11753F}
+.s-off{background:var(--n100);color:var(--n500)}
+.sla{font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sla.late{color:#B42318}.sla.soon{color:#975A00}.sla.ok{color:var(--n500);font-weight:500}
+
+/* tabela */
+.tbl{width:100%}
+.tr{display:grid;align-items:center;gap:12px;min-height:40px;padding:0 16px;border-bottom:1px solid var(--n100)}
+.tr:last-child{border-bottom:0}
+.th{min-height:32px;font-size:10px;color:var(--n500);font-weight:600;letter-spacing:.02em;background:var(--n50);border-bottom:1px solid var(--n200);border-radius:16px 16px 0 0}
+.t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mut{color:var(--n600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.id{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:10.5px;color:var(--n500)}
+.num{font-variant-numeric:tabular-nums}
+.r{text-align:right}
+.sel{background:#F6F5FE;box-shadow:inset 3px 0 0 var(--pri)}
+
+/* ===== Painel ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.kpi{padding:12px 14px}
+.kpi .l{font-size:10.5px;color:var(--n500);font-weight:500}
+.kpi .v{font-family:Manrope,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .d{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:10px;color:var(--n500)}
+.dl{display:inline-flex;align-items:center;gap:3px;font-weight:600;border-radius:6px;padding:1px 5px;font-variant-numeric:tabular-nums}
+.dl.good{background:#E3F6EC;color:#11753F}.dl.bad{background:#FEECEC;color:#B42318}.dl.neu{background:var(--n100);color:var(--n600)}
+.kpi.alert .v{color:#B42318}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.legend{display:flex;gap:12px;font-size:10.5px;color:var(--n600);margin-left:auto;padding-top:2px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:3px;border-radius:2px;display:block}
+.att .tr{grid-template-columns:70px 1fr 92px;padding:0 0;min-height:38px}
+.att .t{font-size:11.5px}
+.att .m{font-size:10px;color:var(--n500);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Chamados + Sheet ===== */
+.tbar{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.t1{grid-template-columns:72px 50px 1fr 100px 88px 122px 78px}
+.dim{position:absolute;inset:0;background:rgba(23,21,43,.22)}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:390px;background:#fff;box-shadow:-16px 0 40px rgba(23,21,43,.18);display:flex;flex-direction:column;border-radius:16px 0 0 16px}
+.sheet .sh-h{padding:16px 18px 12px;border-bottom:1px solid var(--n200)}
+.sheet .meta{display:flex;align-items:center;gap:7px;color:var(--n500);font-size:10.5px}
+.sheet .x{margin-left:auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--n500)}
+.sheet h2{font-family:Manrope,sans-serif;font-weight:800;font-size:16px;letter-spacing:-.02em;margin:7px 0 10px;line-height:1.25}
+.sheet .acts{display:flex;gap:6px;align-items:center}
+.sel-trg{height:30px;border-radius:10px;border:1px solid var(--n200);display:inline-flex;align-items:center;gap:6px;padding:0 9px;font-size:11px;font-weight:600;background:#fff}
+.sheet .sh-b{flex:1;overflow:hidden;padding:14px 18px}
+.props{display:grid;grid-template-columns:96px 1fr;row-gap:9px;column-gap:10px;font-size:11.5px;margin-bottom:14px}
+.props .k{color:var(--n500)}
+.props .v{font-weight:500;display:flex;align-items:center;gap:7px;min-width:0}
+.soonv{border:1px dashed var(--n300);border-radius:7px;padding:0 7px;color:var(--n500);font-size:10.5px;font-weight:500}
+.desc{font-size:11.5px;color:var(--n700);line-height:1.5;margin-bottom:14px}
+.lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--n500);font-weight:700;margin-bottom:9px}
+.tl{position:relative;padding-left:16px}
+.tl::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:1px;background:var(--n200)}
+.ev{position:relative;font-size:11px;color:var(--n600);margin-bottom:10px}
+.ev::before{content:"";position:absolute;left:-14px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--n300);box-shadow:0 0 0 3px #fff}
+.ev.c::before{background:var(--pri)}
+.ev b{color:var(--n900);font-weight:600}
+.bub{margin-top:5px;background:var(--n50);border:1px solid var(--n100);border-radius:12px;padding:8px 10px;color:var(--n800);font-size:11.5px}
+.sh-f{border-top:1px solid var(--n200);padding:12px 18px;display:flex;flex-direction:column;gap:8px}
+.ta{min-height:54px;border-radius:12px;border:1px solid var(--n200);padding:9px 11px;color:var(--n400);font-size:11.5px}
+
+/* ===== Cadastros ===== */
+.t2{grid-template-columns:16px 1.5fr 1.1fr 1fr .8fr 70px 70px 28px}
+.pg{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-size:10.5px;color:var(--n500);border-top:1px solid var(--n200)}
+.pg .b{display:flex;gap:6px}
+.menu{position:absolute;width:168px;background:#fff;border:1px solid var(--n200);border-radius:14px;box-shadow:0 12px 28px rgba(23,21,43,.16);padding:5px;font-size:11.5px}
+.menu div{padding:7px 9px;border-radius:9px;display:flex;align-items:center;gap:8px;color:var(--n800)}
+.menu div.hl{background:var(--n100)}
+.menu hr{border:0;border-top:1px solid var(--n100);margin:4px 0}
+.menu .dz{color:#B42318}
+
+/* ===== Novo chamado ===== */
+.form{display:grid;grid-template-columns:1fr 290px;gap:14px}
+.fs{padding:16px}
+.fs h4{font-family:Manrope,sans-serif;font-weight:700;font-size:13px;margin:0 0 2px}
+.fs .hint{font-size:10.5px;color:var(--n500);margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fld label{font-size:11px;font-weight:600;color:var(--n800)}
+.fld label em{font-style:normal;color:var(--n400);font-weight:500}
+.fld .help{font-size:10px;color:var(--n500)}
+.fld .err{font-size:10px;color:#B42318;font-weight:500}
+.inp.err{border-color:#F1A7A7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.drop{border:1.5px dashed var(--n300);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;color:var(--n500);font-size:11px;background:var(--n50)}
+.pop{position:absolute;background:#fff;border:1px solid var(--n200);border-radius:14px;box-shadow:0 12px 28px rgba(23,21,43,.16);padding:6px;font-size:11.5px;width:290px}
+.pop .srch{display:flex;align-items:center;gap:7px;padding:6px 8px 8px;border-bottom:1px solid var(--n100);color:var(--n400)}
+.pop .g{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--n400);padding:7px 8px 3px}
+.pop .o{padding:6px 8px;border-radius:9px;display:flex;align-items:center;gap:8px}
+.pop .o.hl{background:var(--n100)}
+.pop .o small{margin-left:auto;color:var(--n500);font-size:10px}
+.pop .add{color:var(--pri-text);font-weight:600;border-top:1px solid var(--n100);margin-top:4px;padding-top:8px}
+.prio{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.prio span{height:44px;border-radius:12px;border:1px solid var(--n200);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:600;background:#fff}
+.prio span small{font-size:9.5px;font-weight:500;color:var(--n500)}
+.prio span.on{border-color:#EA580C;background:#FEF0E7;color:#B54708;box-shadow:0 0 0 3px rgba(234,88,12,.1)}
+.prio span.on small{color:#B54708}
+.side .card{margin-bottom:12px}
+.kv{display:flex;justify-content:space-between;font-size:11px;padding:6px 0;border-bottom:1px solid var(--n100)}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--n500)}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* ===== kit ===== */
+.kit{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px;background:var(--page);border-radius:12px;padding:16px;box-shadow:0 12px 32px rgba(23,21,43,.12)}
+.kit .cell{background:#fff;border:1px solid var(--n200);border-radius:16px;padding:14px;font-size:12px}
+.kit .ttl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500);font-weight:700;margin-bottom:10px}
+.kit .wrapr{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}
+.sw2{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--n700)}
+.dot{width:16px;height:16px;border-radius:5px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.swr{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--n700);margin-bottom:6px}
+.swr code{font:500 10.5px ui-monospace,Consolas,monospace;color:var(--n500);margin-left:auto}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-tray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2.4-7.2A2.5 2.5 0 0 1 7.8 4h8.4a2.5 2.5 0 0 1 2.4 1.8L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.6A6.5 6.5 0 0 1 21.5 20"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-kanban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.4 8.4a5 5 0 0 1-7.1-7.1L14 5.3a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-2.8-2.8L15.5 8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 32 32"><g transform="translate(-16 -16)"><path fill="#fff" d="M32 16A16 16 0 0 1 48 32A16 16 0 0 1 32 48H19A3 3 0 0 1 16 45V32A16 16 0 0 1 32 16ZM43.75 16A4.25 4.25 0 0 1 48 20.25V43.75A4.25 4.25 0 0 1 39.5 43.75V20.25A4.25 4.25 0 0 1 43.75 16Z"/><circle cx="32" cy="32" r="7.5" fill="#22b8a7"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+<h2>Novo design do Atendo</h2>
+<p class="subtitle">Marca Atendo como está nas regras (índigo, turquesa e tinta), componentes do shadcn ajustados à "Forma e escala" e os critérios da Taste Skill.</p>
+<p class="lead">Quatro telas-chave e as peças que se repetem. Os dados são de exemplo. Itens tracejados ("Responsável", "Patrimônio") só reservam o espaço: chegam nos projetos 2 e 3.</p>
+
+<!-- ======================= PEÇAS ======================= -->
+<h3 class="sh">Peças</h3>
+<div class="kit">
+  <div class="cell">
+    <div class="ttl">Botões e campos · rounded-xl, 40 px</div>
+    <div class="wrapr">
+      <span class="btn pri"><svg class="ic s"><use href="#i-plus"/></svg>Novo chamado</span>
+      <span class="btn out">Cancelar</span>
+      <span class="btn sec2">Secundário</span>
+      <span class="btn gh">Fantasma</span>
+      <span class="btn des">Excluir</span>
+    </div>
+    <div class="fld" style="margin-bottom:8px"><label>Título</label><div class="inp focus">Impressora da recepção não imprime</div><span class="help">Com foco: borda índigo e anel suave, igual aos campos de hoje.</span></div>
+    <div class="fld" style="margin-bottom:0"><label>Solicitante</label><div class="inp err">Selecione…<svg class="ic s" style="margin-left:auto"><use href="#i-down"/></svg></div><span class="err">Escolha quem pediu o atendimento.</span></div>
+  </div>
+  <div class="cell">
+    <div class="ttl">Prioridade</div>
+    <div class="wrapr">
+      <span class="bdg p-cri"><i></i>Crítica</span><span class="bdg p-alt"><i></i>Alta</span><span class="bdg p-med"><i></i>Média</span><span class="bdg p-bai"><i></i>Baixa</span>
+    </div>
+    <div class="ttl" style="margin-top:6px">Status</div>
+    <div class="wrapr">
+      <span class="bdg s-todo">Para fazer</span><span class="bdg s-prog">Em andamento</span><span class="bdg s-wait">Aguardando cliente</span><span class="bdg s-done">Finalizado</span>
+    </div>
+    <div class="ttl" style="margin-top:6px">Prazo</div>
+    <div class="wrapr" style="gap:12px">
+      <span class="sla late">Atrasado 1h12</span><span class="sla soon">Vence em 25 min</span><span class="sla ok">Vence em 6h</span><span class="sla ok" style="display:flex;align-items:center;gap:4px"><svg class="ic s"><use href="#i-pause"/></svg>Pausado</span>
+    </div>
+  </div>
+  <div class="cell">
+    <div class="ttl">Cores da marca</div>
+    <div class="swr"><span class="dot" style="background:#4F46C8"></span>Índigo · ação principal, seleção<code>#4F46C8</code></div>
+    <div class="swr"><span class="dot" style="background:#22B8A7"></span>Turquesa · só destaques pontuais<code>#22B8A7</code></div>
+    <div class="swr"><span class="dot" style="background:#17152B"></span>Tinta · menu lateral<code>#17152B</code></div>
+    <div class="swr"><span class="dot" style="background:#F5F5F9"></span>Fundo da página<code>#F5F5F9</code></div>
+    <div class="ttl" style="margin-top:10px">Seletores</div>
+    <div class="wrapr">
+      <span class="tg"><span class="on"><svg class="ic s"><use href="#i-list"/></svg>Lista</span><span><svg class="ic s"><use href="#i-kanban"/></svg>Quadro</span></span>
+      <span class="sw2"><span class="sw on"></span>Ativo</span>
+      <span class="sw2"><span class="cbx"></span>Marcar</span>
+    </div>
+  </div>
+</div>
+<p class="cap" style="margin-top:.8rem"><b>Uma mudança de significado nas cores:</b> hoje a prioridade <b>Baixa</b> e o status <b>Aguardando cliente</b> são verdes, e "Para fazer" é amarelo. Proponho verde só para <b>Finalizado</b>, cinza para o que não tem pressa e âmbar para o que está parado esperando alguém. Isso contraria uma linha da regra <code>sigti-ui</code> ("cores de status já existentes ficam como estão"); se você aprovar, eu atualizo a regra junto.</p>
+
+<!-- ======================= PAINEL ======================= -->
+<h3 class="sh">1 · Painel</h3>
+<div class="frame">
+  <div class="mk" style="height:540px">
+    <div class="sb">
+      <div class="logo"><svg><use href="#i-logo"/></svg>atendo</div>
+      <div class="cta"><svg class="ic s"><use href="#i-plus"/></svg>Novo chamado</div>
+      <div class="sec">Atendimento</div>
+      <div class="nav on"><svg class="ic"><use href="#i-grid"/></svg>Painel</div>
+      <div class="nav"><svg class="ic"><use href="#i-tray"/></svg>Chamados<span class="cnt">27</span></div>
+      <div class="sec">Inventário</div>
+      <div class="nav soon"><svg class="ic"><use href="#i-box"/></svg>Patrimônio<em>proj. 3</em></div>
+      <div class="sec">Administração</div>
+      <div class="nav"><svg class="ic"><use href="#i-folder"/></svg>Cadastros</div>
+      <div class="nav"><svg class="ic"><use href="#i-users"/></svg>Usuários</div>
+      <div class="me"><span class="av me1">KB</span><div><div class="nm">Kassio B.</div><div class="rl">Admin</div></div><svg class="ic out"><use href="#i-out"/></svg></div>
+    </div>
+    <div class="main">
+      <div class="ph">
+        <div class="row">
+          <div><h1>Painel</h1><div class="sub">De 21/11 a 04/12, comparado aos 14 dias anteriores</div></div>
+          <div class="ml"><span style="font-size:10.5px;color:var(--n500)">Atualizado às 14:32</span><span class="btn out"><svg class="ic s"><use href="#i-cal"/></svg>Últimos 14 dias<svg class="ic s"><use href="#i-down"/></svg></span></div>
+        </div>
+        <div class="tabs"><span class="on">Visão geral</span><span>Fila atual</span><span>Desempenho</span><span>Demanda</span><span>Equipe</span></div>
+      </div>
+      <div class="content">
+        <div class="kpis">
+          <div class="card kpi"><div class="l">Em aberto agora</div><div class="v">27</div><div class="d"><span style="color:#B42318;font-weight:600">4 fora do prazo</span>· 2 sem atendimento</div></div>
+          <div class="card kpi"><div class="l">Abertos no período</div><div class="v">233</div><div class="d"><span class="dl neu">+8%</span>vs. 216 antes</div></div>
+          <div class="card kpi"><div class="l">Finalizados no período</div><div class="v">241</div><div class="d"><span class="dl good">+11%</span>saldo da fila −8</div></div>
+          <div class="card kpi"><div class="l">Dentro do prazo</div><div class="v">91,4%</div><div class="d"><span class="dl good">+2,3 p.p.</span>dos finalizados</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="hd"><div><h4>Abertos × finalizados</h4><p>Quando a linha índigo fica por cima, a fila cresce</p></div><div class="legend"><span><i style="background:#4F46C8"></i>Abertos</span><span><i style="background:#22B8A7"></i>Finalizados</span></div></div>
+            <div class="bd" style="padding-top:8px">
+              <svg viewBox="0 0 640 196" width="100%" height="196" style="display:block">
+                <g stroke="#EFEFF4" stroke-width="1"><line x1="30" y1="20" x2="640" y2="20"/><line x1="30" y1="70" x2="640" y2="70"/><line x1="30" y1="120" x2="640" y2="120"/><line x1="30" y1="170" x2="640" y2="170" stroke="#E3E3EB"/></g>
+                <g font-family="Inter" font-size="10" fill="#9D9DB0"><text x="0" y="23">30</text><text x="0" y="73">20</text><text x="0" y="123">10</text><text x="6" y="173">0</text>
+                  <text x="30" y="188">21/11</text><text x="168" y="188">24/11</text><text x="306" y="188">28/11</text><text x="444" y="188">01/12</text><text x="604" y="188">04/12</text></g>
+                <g transform="translate(30,10)">
+                  <polyline fill="none" stroke="#22B8A7" stroke-width="2.2" stroke-linejoin="round" points="0,80 46,60 92,55 138,50 185,45 231,125 277,135 323,55 369,40 415,35 462,50 508,45 554,115 600,130"/>
+                  <polyline fill="none" stroke="#4F46C8" stroke-width="2.2" stroke-linejoin="round" points="0,70 46,50 92,65 138,35 185,55 231,115 277,130 323,45 369,25 415,40 462,60 508,30 554,120 600,135"/>
+                  <circle cx="508" cy="30" r="3.5" fill="#4F46C8" stroke="#fff" stroke-width="1.5"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="card att">
+            <div class="hd"><div><h4>Precisam de atenção</h4><p>Prazos mais apertados agora</p></div></div>
+            <div class="bd" style="padding-top:6px">
+              <div class="tr"><span class="bdg p-cri"><i></i>Crítica</span><div style="min-width:0"><div class="t">Sem internet no posto Vila Nova</div><div class="m">#2474 · Bruno Alves · Vila Nova</div></div><span class="sla late r">Atrasado 1h12</span></div>
+              <div class="tr"><span class="bdg p-alt"><i></i>Alta</span><div style="min-width:0"><div class="t">Leitor de código de barras sem resposta</div><div class="m">#2477 · Rita Gomes · Coleta Centro</div></div><span class="sla soon r">Vence em 25 min</span></div>
+              <div class="tr"><span class="bdg p-cri"><i></i>Crítica</span><div style="min-width:0"><div class="t">Sistema LIS fora do ar na Coleta Centro</div><div class="m">#2481 · Ana Ribeiro · Coleta Centro</div></div><span class="sla soon r">Vence em 1h40</span></div>
+              <div class="tr"><span class="bdg p-alt"><i></i>Alta</span><div style="min-width:0"><div class="t">Impressora de etiquetas não imprime</div><div class="m">#2479 · Marcos Lima · Matriz</div></div><span class="sla ok r">Vence em 6h</span></div>
+              <div style="padding-top:10px;font-size:11px;font-weight:600;color:var(--pri);display:flex;align-items:center;gap:5px">Ver os 27 em aberto<svg class="ic s"><use href="#i-right"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap"><b>O que muda:</b> as mesmas abas e números de hoje, com menos enfeite. Os indicadores perdem o ícone colorido (o número é o protagonista), os gráficos continuam sendo os SVG próprios do painel e a lista de atenção mostra o prazo em texto, com cor só quando exige ação. O seletor de período vira um botão do shadcn.</p>
+
+<!-- ======================= CHAMADOS ======================= -->
+<h3 class="sh">2 · Chamados: lista, quadro e o detalhe num painel lateral</h3>
+<div class="frame">
+  <div class="mk">
+    <div class="sb">
+      <div class="logo"><svg><use href="#i-logo"/></svg>atendo</div>
+      <div class="cta"><svg class="ic s"><use href="#i-plus"/></svg>Novo chamado</div>
+      <div class="sec">Atendimento</div>
+      <div class="nav"><svg class="ic"><use href="#i-grid"/></svg>Painel</div>
+      <div class="nav on"><svg class="ic"><use href="#i-tray"/></svg>Chamados<span class="cnt">27</span></div>
+      <div class="sec">Inventário</div>
+      <div class="nav soon"><svg class="ic"><use href="#i-box"/></svg>Patrimônio<em>proj. 3</em></div>
+      <div class="sec">Administração</div>
+      <div class="nav"><svg class="ic"><use href="#i-folder"/></svg>Cadastros</div>
+      <div class="nav"><svg class="ic"><use href="#i-users"/></svg>Usuários</div>
+      <div class="me"><span class="av me1">KB</span><div><div class="nm">Kassio B.</div><div class="rl">Admin</div></div><svg class="ic out"><use href="#i-out"/></svg></div>
+    </div>
+    <div class="main">
+      <div class="ph">
+        <div class="row">
+          <div><h1>Chamados</h1><div class="sub">27 em aberto · 4 fora do prazo</div></div>
+          <div class="ml"><span class="inp" style="width:230px"><svg class="ic s"><use href="#i-search"/></svg>Buscar em tudo…<span class="kb">Ctrl K</span></span></div>
+        </div>
+        <div class="tabs"><span class="on">Abertos<i>27</i></span><span>Arquivados<i>1.318</i></span></div>
+      </div>
+      <div class="content">
+        <div class="tbar">
+          <span class="fac set"><svg class="ic s"><use href="#i-plus"/></svg>Prioridade<b>Crítica, Alta</b></span>
+          <span class="fac"><svg class="ic s"><use href="#i-plus"/></svg>Status</span>
+          <span class="fac"><svg class="ic s"><use href="#i-plus"/></svg>Categoria</span>
+          <span class="fac"><svg class="ic s"><use href="#i-plus"/></svg>Unidade</span>
+          <span class="btn gh" style="height:30px">Limpar</span>
+          <span class="tg" style="margin-left:auto"><span class="on"><svg class="ic s"><use href="#i-list"/></svg>Lista</span><span><svg class="ic s"><use href="#i-kanban"/></svg>Quadro</span></span>
+        </div>
+        <div class="card tbl">
+          <div class="tr th t1"><span>Prioridade</span><span>Nº</span><span>Título</span><span>Solicitante</span><span>Categoria</span><span>Status</span><span class="r">Prazo</span></div>
+          <div class="tr t1 sel"><span class="bdg p-cri"><i></i>Crítica</span><span class="id">#2481</span><span class="t">Sistema LIS fora do ar na Coleta Centro</span><span class="mut">Ana Ribeiro</span><span class="mut">Sistemas</span><span><span class="bdg s-prog">Em andamento</span></span><span class="sla soon r">1h40</span></div>
+          <div class="tr t1"><span class="bdg p-alt"><i></i>Alta</span><span class="id">#2479</span><span class="t">Impressora de etiquetas não imprime</span><span class="mut">Marcos Lima</span><span class="mut">Impressoras</span><span><span class="bdg s-todo">Para fazer</span></span><span class="sla ok r">6h</span></div>
+          <div class="tr t1"><span class="bdg p-alt"><i></i>Alta</span><span class="id">#2477</span><span class="t">Leitor de código de barras sem resposta</span><span class="mut">Rita Gomes</span><span class="mut">Periféricos</span><span><span class="bdg s-wait">Aguardando cliente</span></span><span class="sla ok r">pausado</span></div>
+          <div class="tr t1"><span class="bdg p-cri"><i></i>Crítica</span><span class="id">#2474</span><span class="t">Sem internet no posto Vila Nova</span><span class="mut">Bruno Alves</span><span class="mut">Rede</span><span><span class="bdg s-todo">Para fazer</span></span><span class="sla late r">−1h12</span></div>
+          <div class="tr t1"><span class="bdg p-alt"><i></i>Alta</span><span class="id">#2468</span><span class="t">Acesso à pasta de RH no servidor</span><span class="mut">Clara Nunes</span><span class="mut">Acessos</span><span><span class="bdg s-prog">Em andamento</span></span><span class="sla ok r">3h05</span></div>
+          <div class="tr t1"><span class="bdg p-alt"><i></i>Alta</span><span class="id">#2463</span><span class="t">Computador da sala de laudos reiniciando</span><span class="mut">Mário Souza</span><span class="mut">Hardware</span><span><span class="bdg s-todo">Para fazer</span></span><span class="sla ok r">7h20</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="sh-h">
+        <div class="meta"><span class="id">#2481</span>·<span>aberto hoje às 09:14 por Kassio B.</span><span class="x"><svg class="ic s"><use href="#i-link"/></svg></span><span class="x" style="margin-left:0"><svg class="ic s"><use href="#i-x"/></svg></span></div>
+        <h2>Sistema LIS fora do ar na Coleta Centro</h2>
+        <div class="acts">
+          <span class="sel-trg" style="background:var(--pri-soft);border-color:#D9D6FA;color:var(--pri-text)">Em andamento<svg class="ic s"><use href="#i-down"/></svg></span>
+          <span class="sel-trg"><span class="bdg p-cri" style="height:18px;padding:0 6px"><i></i>Crítica</span><svg class="ic s"><use href="#i-down"/></svg></span>
+          <span class="btn out" style="height:30px;margin-left:auto"><svg class="ic s"><use href="#i-edit"/></svg>Editar</span>
+          <span class="btn out ic-only" style="height:30px;width:30px"><svg class="ic s"><use href="#i-dots"/></svg></span>
+        </div>
+      </div>
+      <div class="sh-b">
+        <div class="props">
+          <span class="k">Prazo</span><span class="v"><span class="sla soon">Vence em 1h40</span><span style="color:var(--n400);font-size:10.5px">(4 h para Crítica)</span></span>
+          <span class="k">Solicitante</span><span class="v"><span class="av lt xs">AR</span>Ana Ribeiro · Coleta Centro</span>
+          <span class="k">Categoria</span><span class="v">Sistemas</span>
+          <span class="k">Equipamento</span><span class="v">PC Recepção 02 · Dell OptiPlex 3080</span>
+          <span class="k">Responsável</span><span class="v"><span class="soonv">projeto 2</span></span>
+          <span class="k">Anexo</span><span class="v" style="color:var(--pri-text)"><svg class="ic s"><use href="#i-clip"/></svg>erro-lis-0914.png</span>
+        </div>
+        <div class="desc">Desde as 9h o LIS não abre em nenhum computador da coleta. A tela fica em branco depois do login. Pacientes aguardando cadastro.</div>
+        <div class="lbl">Atividade</div>
+        <div class="tl">
+          <div class="ev c"><b>Kassio B.</b> comentou · 09:26<div class="bub">Reiniciei o serviço no servidor. Pedi para a Ana testar de novo.</div></div>
+          <div class="ev"><b>Kassio B.</b> mudou de Para fazer para Em andamento · 09:20</div>
+          <div class="ev"><b>Kassio B.</b> abriu o chamado · 09:14</div>
+        </div>
+      </div>
+      <div class="sh-f">
+        <div class="ta">Escreva um comentário…</div>
+        <div style="display:flex;justify-content:flex-end"><span class="btn pri">Comentar</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap"><b>O que muda:</b> "Quadro" e "Arquivados" viram uma tela só, com <b>Lista</b> e <b>Quadro</b> (o quadro mantém arrastar e soltar, com os mesmos cartões no visual novo) e os arquivados numa aba. A coluna <b>Prazo</b> usa o mesmo cálculo do Painel. O detalhe abre num painel lateral (Sheet do shadcn) com endereço próprio, para mandar o link. Status e prioridade mudam ali mesmo; "Editar" altera o resto. Filtros no padrão das tabelas do shadcn: botão tracejado que vira sólido quando tem valor.</p>
+
+<!-- ======================= CADASTROS ======================= -->
+<h3 class="sh">3 · Cadastros: o padrão de tabela de todo o sistema</h3>
+<div class="frame">
+  <div class="mk" style="height:520px">
+    <div class="sb">
+      <div class="logo"><svg><use href="#i-logo"/></svg>atendo</div>
+      <div class="cta"><svg class="ic s"><use href="#i-plus"/></svg>Novo chamado</div>
+      <div class="sec">Atendimento</div>
+      <div class="nav"><svg class="ic"><use href="#i-grid"/></svg>Painel</div>
+      <div class="nav"><svg class="ic"><use href="#i-tray"/></svg>Chamados<span class="cnt">27</span></div>
+      <div class="sec">Inventário</div>
+      <div class="nav soon"><svg class="ic"><use href="#i-box"/></svg>Patrimônio<em>proj. 3</em></div>
+      <div class="sec">Administração</div>
+      <div class="nav on"><svg class="ic"><use href="#i-folder"/></svg>Cadastros</div>
+      <div class="nav"><svg class="ic"><use href="#i-users"/></svg>Usuários</div>
+      <div class="me"><span class="av me1">KB</span><div><div class="nm">Kassio B.</div><div class="rl">Admin</div></div><svg class="ic out"><use href="#i-out"/></svg></div>
+    </div>
+    <div class="main">
+      <div class="ph">
+        <div class="row">
+          <div><h1>Cadastros</h1><div class="sub">O que aparece nas listas de escolha ao abrir um chamado</div></div>
+          <div class="ml"><span class="btn pri"><svg class="ic s"><use href="#i-plus"/></svg>Novo solicitante</span></div>
+        </div>
+        <div class="tabs"><span class="on">Solicitantes<i>48</i></span><span>Categorias<i>12</i></span><span>Equipamentos<i>63</i></span></div>
+      </div>
+      <div class="content">
+        <div class="tbar">
+          <span class="inp" style="width:220px"><svg class="ic s"><use href="#i-search"/></svg>Buscar por nome ou cargo…</span>
+          <span class="fac"><svg class="ic s"><use href="#i-plus"/></svg>Unidade</span>
+          <span class="fac"><svg class="ic s"><use href="#i-plus"/></svg>Setor</span>
+          <span class="sw2" style="margin-left:auto"><span class="sw"></span>Mostrar inativos</span>
+        </div>
+        <div class="card tbl" style="position:relative">
+          <div class="tr th t2"><span class="cbx"></span><span>Nome ↑</span><span>Cargo</span><span>Unidade</span><span>Setor</span><span class="r">Chamados</span><span>Situação</span><span></span></div>
+          <div class="tr t2"><span class="cbx"></span><span style="display:flex;align-items:center;gap:8px;min-width:0"><span class="av lt">AR</span><span class="t">Ana Ribeiro</span></span><span class="mut">Recepcionista</span><span class="mut">Coleta Centro</span><span class="mut">Atendimento</span><span class="num r">14</span><span><span class="bdg s-done">Ativo</span></span><span class="r" style="color:var(--n500)"><svg class="ic"><use href="#i-dots"/></svg></span></div>
+          <div class="tr t2" style="background:var(--n50)"><span class="cbx"></span><span style="display:flex;align-items:center;gap:8px;min-width:0"><span class="av lt">BA</span><span class="t">Bruno Alves</span></span><span class="mut">Coletador</span><span class="mut">Vila Nova</span><span class="mut">Coleta</span><span class="num r">6</span><span><span class="bdg s-done">Ativo</span></span><span class="r"><span class="btn out ic-only" style="height:24px;width:24px;border-radius:8px"><svg class="ic s"><use href="#i-dots"/></svg></span></span></div>
+          <div class="tr t2"><span class="cbx"></span><span style="display:flex;align-items:center;gap:8px;min-width:0"><span class="av lt">CN</span><span class="t">Clara Nunes</span></span><span class="mut">Analista de RH</span><span class="mut">Matriz</span><span class="mut">RH</span><span class="num r">9</span><span><span class="bdg s-done">Ativo</span></span><span class="r" style="color:var(--n500)"><svg class="ic"><use href="#i-dots"/></svg></span></div>
+          <div class="tr t2"><span class="cbx"></span><span style="display:flex;align-items:center;gap:8px;min-width:0"><span class="av lt">JP</span><span class="t">Juliana Prado</span></span><span class="mut">Recepcionista</span><span class="mut">Matriz</span><span class="mut">Atendimento</span><span class="num r">3</span><span><span class="bdg s-done">Ativo</span></span><span class="r" style="color:var(--n500)"><svg class="ic"><use href="#i-dots"/></svg></span></div>
+          <div class="tr t2"><span class="cbx"></span><span style="display:flex;align-items:center;gap:8px;min-width:0"><span class="av lt">MS</span><span class="t">Mário Souza</span></span><span class="mut">Biomédico</span><span class="mut">Laboratório</span><span class="mut">Técnico</span><span class="num r">21</span><span><span class="bdg s-off">Inativo</span></span><span class="r" style="color:var(--n500)"><svg class="ic"><use href="#i-dots"/></svg></span></div>
+          <div class="tr t2"><span class="cbx"></span><span style="display:flex;align-items:center;gap:8px;min-width:0"><span class="av lt">RG</span><span class="t">Rita Gomes</span></span><span class="mut">Coletadora</span><span class="mut">Coleta Centro</span><span class="mut">Coleta</span><span class="num r">11</span><span><span class="bdg s-done">Ativo</span></span><span class="r" style="color:var(--n500)"><svg class="ic"><use href="#i-dots"/></svg></span></div>
+          <div class="pg"><span>1–10 de 48</span><span class="b"><span class="btn out" style="height:28px">Anterior</span><span class="btn out" style="height:28px">Próxima</span></span></div>
+          <div class="menu" style="right:12px;top:104px">
+            <div class="hl"><svg class="ic s"><use href="#i-edit"/></svg>Editar</div>
+            <div><svg class="ic s"><use href="#i-tray"/></svg>Ver chamados (6)</div>
+            <hr>
+            <div class="dz"><svg class="ic s"><use href="#i-pause"/></svg>Inativar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap"><b>O padrão:</b> abas por tipo, busca, filtros tracejados, "mostrar inativos", ordenar pelo cabeçalho, menu de ações por linha (DropdownMenu) e paginação. Novo e Editar abrem o mesmo painel lateral dos chamados. <b>Excluir vira Inativar</b>: some das listas de escolha, mas os chamados antigos continuam apontando para o registro. Usuários usa a mesma tabela (e "Cadastrar usuário" deixa de ser uma tela separada).</p>
+
+<!-- ======================= NOVO CHAMADO ======================= -->
+<h3 class="sh">4 · Novo chamado</h3>
+<div class="frame">
+  <div class="mk" style="height:676px">
+    <div class="sb">
+      <div class="logo"><svg><use href="#i-logo"/></svg>atendo</div>
+      <div class="cta" style="box-shadow:0 0 0 2px rgba(255,255,255,.18)"><svg class="ic s"><use href="#i-plus"/></svg>Novo chamado</div>
+      <div class="sec">Atendimento</div>
+      <div class="nav"><svg class="ic"><use href="#i-grid"/></svg>Painel</div>
+      <div class="nav"><svg class="ic"><use href="#i-tray"/></svg>Chamados<span class="cnt">27</span></div>
+      <div class="sec">Inventário</div>
+      <div class="nav soon"><svg class="ic"><use href="#i-box"/></svg>Patrimônio<em>proj. 3</em></div>
+      <div class="sec">Administração</div>
+      <div class="nav"><svg class="ic"><use href="#i-folder"/></svg>Cadastros</div>
+      <div class="nav"><svg class="ic"><use href="#i-users"/></svg>Usuários</div>
+      <div class="me"><span class="av me1">KB</span><div><div class="nm">Kassio B.</div><div class="rl">Admin</div></div><svg class="ic out"><use href="#i-out"/></svg></div>
+    </div>
+    <div class="main">
+      <div class="ph" style="padding-bottom:14px">
+        <div style="font-size:10.5px;color:var(--n500);margin-bottom:4px">Chamados / Novo</div>
+        <h1>Novo chamado</h1>
+      </div>
+      <div class="content" style="position:relative">
+        <div class="form">
+          <div>
+            <div class="card fs" style="margin-bottom:12px">
+              <h4>O que aconteceu</h4><div class="hint">Um título curto ajuda a achar o chamado depois.</div>
+              <div class="fld"><label>Título</label><div class="inp" style="color:var(--n900)">Monitor da triagem piscando</div></div>
+              <div class="fld"><label>Descrição</label><div class="ta" style="min-height:58px;color:var(--n800)">O monitor apaga e acende a cada poucos minutos desde ontem. Já troquei o cabo de força.</div></div>
+              <div class="fld" style="margin-bottom:0"><label>Anexo <em>(opcional)</em></label><div class="drop"><svg class="ic"><use href="#i-clip"/></svg><span>Arraste uma imagem ou PDF, ou <b style="color:var(--pri-text)">escolha um arquivo</b></span><span style="margin-left:auto;font-size:10px">até 10 MB</span></div></div>
+            </div>
+            <div class="card fs">
+              <h4>Quem pediu e onde</h4><div class="hint">Não achou na lista? Cadastre sem sair do formulário.</div>
+              <div class="row2">
+                <div class="fld"><label>Solicitante</label><div style="position:relative"><div class="inp focus">Ju<svg class="ic s" style="margin-left:auto;color:var(--n400)"><use href="#i-down"/></svg></div>
+                  <div class="pop" style="left:0;bottom:calc(100% + 6px);z-index:5">
+                    <div class="srch"><svg class="ic s"><use href="#i-search"/></svg><span style="color:var(--n900)">Ju</span></div>
+                    <div class="g">Solicitantes</div>
+                    <div class="o hl"><span class="av lt xs">JP</span>Juliana Prado<small>Matriz · Atendimento</small></div>
+                    <div class="o"><span class="av lt xs">JM</span>Júlio Mendes<small>Vila Nova · Coleta</small></div>
+                    <div class="o add"><svg class="ic s"><use href="#i-plus"/></svg>Cadastrar "Ju…" como novo solicitante</div>
+                  </div></div></div>
+                <div class="fld"><label>Categoria</label><div class="inp" style="color:var(--n900)">Hardware<svg class="ic s" style="margin-left:auto;color:var(--n400)"><use href="#i-down"/></svg></div></div>
+              </div>
+              <div class="fld" style="margin-bottom:0"><label>Equipamento <em>(opcional)</em></label><div class="inp">Selecione…<svg class="ic s" style="margin-left:auto"><use href="#i-down"/></svg></div></div>
+            </div>
+          </div>
+          <div class="side">
+            <div class="card fs">
+              <h4>Prioridade</h4><div class="hint">Define o prazo de atendimento.</div>
+              <div class="prio"><span>Baixa<small>72 h</small></span><span>Média<small>24 h</small></span><span class="on">Alta<small>8 h</small></span><span>Crítica<small>4 h</small></span></div>
+              <div style="font-size:10.5px;color:var(--n600);margin-top:10px">Prazo: <b>hoje, até 22:41</b>. O relógio pausa enquanto o chamado aguarda o cliente.</div>
+            </div>
+            <div class="card fs">
+              <h4>Resumo</h4>
+              <div class="kv"><span>Status inicial</span><span class="bdg s-todo">Para fazer</span></div>
+              <div class="kv"><span>Aberto por</span><span>Kassio B.</span></div>
+              <div class="kv"><span>Protocolo</span><span class="id">gerado ao salvar</span></div>
+            </div>
+            <div class="foot"><span class="btn out">Cancelar</span><span class="btn pri">Abrir chamado</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap"><b>O que muda:</b> o formulário se divide em "o que aconteceu" e "quem pediu e onde", com rótulo em cima e erro embaixo. Solicitante, categoria e equipamento viram caixas com busca (Combobox) e permitem <b>cadastrar sem sair do formulário</b>. A prioridade mostra o prazo que ela gera, usando as metas reais do sistema (4, 8, 24 e 72 h).</p>
+</div>

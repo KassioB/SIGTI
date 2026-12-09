@@ -1,18 +1,18 @@
-import { HiOutlineClock, HiOutlineExclamationTriangle, HiOutlinePauseCircle } from 'react-icons/hi2';
+import { PiClockBold, PiWarningBold, PiPauseCircleBold } from 'react-icons/pi';
 import type { QueueTicket } from '../../../services/dashboard';
 import { formatDuration } from '../format';
 
 // Cores de status reservadas: sempre com ícone e texto, nunca sozinhas
 const STYLES = {
-  overdue: 'bg-rose-50 text-rose-700',
-  due_soon: 'bg-amber-50 text-amber-800',
+  overdue: 'bg-critical-soft text-critical-foreground',
+  due_soon: 'bg-waiting-soft text-waiting-foreground',
   on_track: 'bg-slate-100 text-slate-600',
   paused: 'bg-slate-100 text-slate-500',
 };
 
 export function SlaChip({ ticket }: { ticket: Pick<QueueTicket, 'slaState' | 'slaRemainingHours'> }) {
   const { slaState, slaRemainingHours } = ticket;
-  const Icon = slaState === 'overdue' ? HiOutlineExclamationTriangle : slaState === 'paused' ? HiOutlinePauseCircle : HiOutlineClock;
+  const Icon = slaState === 'overdue' ? PiWarningBold : slaState === 'paused' ? PiPauseCircleBold : PiClockBold;
   const text =
     slaState === 'overdue'
       ? `Atrasado ${formatDuration(slaRemainingHours)}`

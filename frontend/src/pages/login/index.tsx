@@ -3,10 +3,22 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
-import { IoEyeOff, IoEye } from "react-icons/io5";
-import { FiUser, FiLock, FiArrowRight, FiShield } from "react-icons/fi";
-import { MdOutlineViewKanban, MdOutlineInsights, MdOutlineBolt } from "react-icons/md";
+import {
+  PiArrowRightBold,
+  PiEyeBold,
+  PiEyeSlashBold,
+  PiGaugeBold,
+  PiKanbanBold,
+  PiLockSimpleBold,
+  PiShieldCheckBold,
+  PiTimerBold,
+  PiUserBold,
+} from "react-icons/pi";
 import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { Brand, APP_NAME } from "../../components/Brand";
 import { authService, type Setor } from "../../services/auth";
 
@@ -16,15 +28,16 @@ type LoginFormData = {
 };
 
 const highlights = [
-  { icon: <MdOutlineViewKanban />, title: "Quadro visual", text: "Acompanhe cada chamado do registro à resolução." },
-  { icon: <MdOutlineInsights />, title: "Indicadores em tempo real", text: "SLA, tempo de resposta e carga por técnico." },
-  { icon: <MdOutlineBolt />, title: "Prioridades claras", text: "Alertas para o que precisa de atenção agora." },
+  { icon: <PiKanbanBold />, title: "Fila e quadro", text: "Acompanhe cada chamado do pedido à solução." },
+  { icon: <PiTimerBold />, title: "Prazo por prioridade", text: "Saiba o que vence primeiro e o que já atrasou." },
+  { icon: <PiGaugeBold />, title: "Indicadores da equipe", text: "Tempo de resposta, resolução e carga de cada pessoa." },
 ];
 
-const inputClass =
-  "w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200";
-
-const FieldError = () => <p className="text-xs text-rose-500 font-medium">Campo obrigatório</p>;
+const FieldError = ({ id }: { id: string }) => (
+  <p id={id} className="text-xs font-medium text-destructive">
+    Campo obrigatório
+  </p>
+);
 
 const Spinner = () => (
   <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
@@ -34,8 +47,8 @@ const Spinner = () => (
 );
 
 const demoAccounts: { setor: Setor; label: string; text: string; icon: ReactNode }[] = [
-  { setor: "ADMIN", label: "Entrar como administrador", text: "Acesso completo, com usuários e arquivados", icon: <FiShield /> },
-  { setor: "GESTAO", label: "Entrar como usuário comum", text: "Abre e acompanha chamados", icon: <FiUser /> },
+  { setor: "ADMIN", label: "Entrar como administrador", text: "Acesso completo, com cadastros e usuários", icon: <PiShieldCheckBold /> },
+  { setor: "GESTAO", label: "Entrar como usuário comum", text: "Abre e acompanha chamados", icon: <PiUserBold /> },
 ];
 
 export default function Login() {
@@ -111,121 +124,96 @@ export default function Login() {
   };
 
   return (
-    <div className="w-full min-h-screen flex bg-white">
-      {/* Brand panel */}
-      <aside className="hidden lg:flex relative w-[46%] max-w-[640px] flex-col justify-between overflow-hidden bg-ink p-12 text-white">
-        <div className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-primary/40 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 translate-x-1/3 translate-y-1/3 rounded-full bg-accent/25 blur-3xl" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
+    <div className="flex min-h-[100dvh] w-full bg-white">
+      <aside className="relative hidden w-[44%] max-w-[600px] flex-col justify-between bg-ink p-12 text-white lg:flex">
+        <Brand size={36} tone="light" />
 
-        <div className="relative">
-          <Brand size={40} tone="light" />
-        </div>
-
-        <div className="relative max-w-md">
-          <h1 className="font-display text-4xl xl:text-5xl font-extrabold leading-[1.1] tracking-tight">
-            Suporte de TI organizado,{" "}
-            <span className="bg-gradient-to-r from-primary-light to-accent-light bg-clip-text text-transparent">
-              do pedido à solução.
-            </span>
+        <div className="max-w-md">
+          <h1 className="font-display text-4xl font-bold leading-[1.1] tracking-tight xl:text-[44px]">
+            Suporte de TI organizado, <span className="text-white/55">do pedido à solução.</span>
           </h1>
-          <ul className="mt-10 space-y-5">
+          <ul className="mt-10 space-y-6">
             {highlights.map((item) => (
               <li key={item.title} className="flex items-start gap-4">
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl text-accent-light">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-xl text-accent" aria-hidden="true">
                   {item.icon}
                 </span>
                 <div>
                   <p className="font-display font-semibold">{item.title}</p>
-                  <p className="text-sm text-white/55">{item.text}</p>
+                  <p className="mt-0.5 text-sm text-white/55">{item.text}</p>
                 </div>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs text-white/40">© {new Date().getFullYear()} {APP_NAME}</p>
+        <p className="text-xs text-white/40">© {new Date().getFullYear()} {APP_NAME}</p>
       </aside>
 
-      {/* Form panel */}
       <main className="flex flex-1 items-center justify-center px-6 py-12">
-        <div
-          className={`w-full max-w-sm transition-all duration-700 ease-out ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-          }`}
-        >
-          <div className="lg:hidden mb-10">
-            <Brand size={40} showTagline />
+        <div className={cn("w-full max-w-sm transition-all duration-500 ease-out", isVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0")}>
+          <div className="mb-10 lg:hidden">
+            <Brand size={36} showTagline />
           </div>
 
-          <h2 className="font-display text-3xl font-extrabold text-slate-900">Bem-vindo de volta</h2>
-          <p className="mt-2 text-sm text-slate-500">Entre com suas credenciais para acessar os chamados.</p>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900">Entrar</h2>
+          <p className="mt-2 text-sm text-slate-500">Use seu usuário e senha para acessar os chamados.</p>
 
-          <form onSubmit={handleSubmitLogin(handleLogin)} className="mt-8 space-y-5">
-            <div className="space-y-1.5">
-              <label htmlFor="login" className="text-sm font-semibold text-slate-700">
-                Usuário
-              </label>
-              <div className="relative group">
-                <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
-                <input
+          <form onSubmit={handleSubmitLogin(handleLogin)} className="mt-8 space-y-5" noValidate>
+            <div className="grid gap-1.5">
+              <Label htmlFor="login">Usuário</Label>
+              <div className="relative">
+                <PiUserBold className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <Input
                   id="login"
                   type="text"
                   autoComplete="username"
                   placeholder="seu.usuario"
-                  className={inputClass}
+                  aria-invalid={!!errorsLogin.login}
+                  aria-describedby={errorsLogin.login ? "login-erro" : undefined}
+                  className={cn("h-11 pl-10", errorsLogin.login && "border-destructive")}
                   {...registerLogin("login", { required: true })}
                 />
               </div>
-              {errorsLogin.login && <FieldError />}
+              {errorsLogin.login && <FieldError id="login-erro" />}
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="senha" className="text-sm font-semibold text-slate-700">
-                Senha
-              </label>
-              <div className="relative group">
-                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
-                <input
+            <div className="grid gap-1.5">
+              <Label htmlFor="senha">Senha</Label>
+              <div className="relative">
+                <PiLockSimpleBold className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <Input
                   id="senha"
                   type={mostrarSenha ? "text" : "password"}
                   autoComplete="current-password"
                   placeholder="Sua senha"
-                  className={`${inputClass} pr-12`}
+                  aria-invalid={!!errorsLogin.senha}
+                  aria-describedby={errorsLogin.senha ? "senha-erro" : undefined}
+                  className={cn("h-11 pl-10 pr-11", errorsLogin.senha && "border-destructive")}
                   {...registerLogin("senha", { required: true })}
                 />
                 <button
                   type="button"
                   onClick={() => setMostrarSenha(!mostrarSenha)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
                   aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
                 >
-                  {mostrarSenha ? <IoEye className="w-5 h-5" /> : <IoEyeOff className="w-5 h-5" />}
+                  {mostrarSenha ? <PiEyeSlashBold aria-hidden="true" /> : <PiEyeBold aria-hidden="true" />}
                 </button>
               </div>
-              {errorsLogin.senha && <FieldError />}
+              {errorsLogin.senha && <FieldError id="senha-erro" />}
             </div>
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="group w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-3 px-6 font-semibold text-white shadow-lg shadow-primary/25 transition-all duration-200 hover:bg-primary-dark hover:shadow-primary/35 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
+            <Button type="submit" disabled={busy} className="group h-11 w-full">
               {submitting ? (
                 <Spinner />
               ) : (
                 <>
                   Entrar
-                  <FiArrowRight className="transition-transform group-hover:translate-x-0.5" />
+                  <PiArrowRightBold className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
           {demoEnabled && (
@@ -235,23 +223,23 @@ export default function Login() {
                 ou entre sem senha na demonstração
                 <span className="h-px flex-1 bg-slate-200" />
               </div>
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 space-y-2">
                 {demoAccounts.map((account) => (
                   <button
                     key={account.setor}
                     type="button"
                     onClick={() => handleDemo(account.setor)}
                     disabled={busy}
-                    className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-all duration-200 hover:border-primary/40 hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left transition-colors hover:border-primary/40 hover:bg-primary/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 text-lg text-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-lg text-primary" aria-hidden="true">
                       {demoLoading === account.setor ? <Spinner /> : account.icon}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-slate-800">{account.label}</span>
                       <span className="block text-xs text-slate-500">{account.text}</span>
                     </span>
-                    <FiArrowRight className="text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                    <PiArrowRightBold className="text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                   </button>
                 ))}
               </div>

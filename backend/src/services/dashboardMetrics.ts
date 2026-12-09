@@ -305,6 +305,20 @@ export function computeSnapshot(tickets: TicketInput[], now: Date) {
   };
 }
 
+/**
+ * Prazo de um chamado em aberto, com o mesmo cálculo da fila do painel (pausa enquanto aguarda o cliente).
+ * Devolve null quando o chamado já foi finalizado.
+ */
+export function ticketSla(ticket: TicketInput, now: Date) {
+  const tl = buildTimeline(ticket, now);
+  if (tl.state === 'done') return null;
+  return {
+    state: slaStateOf(tl),
+    remainingHours: toHours(tl.slaTargetMs - tl.slaElapsedMs)!,
+    targetHours: SLA_HOURS[tl.priority],
+  };
+}
+
 // ─── Desempenho no período ───
 
 /** Tempo da abertura à resolução, em horas */

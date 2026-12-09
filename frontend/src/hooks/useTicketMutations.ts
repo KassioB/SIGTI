@@ -1,125 +1,93 @@
-import {
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { ticketsService } from "../services/tickets"
-import type { HistoryItem, CommentT, TaskT } from "../types"
+import type { CommentT, HistoryItem, TaskT, TicketEdit } from "../types"
+
+const OPEN_TICKETS = ["tickets", false] as const
 
 export const useTicketMutations = () => {
   const queryClient = useQueryClient()
 
-  const invalidateTickets = () => {
-    queryClient.invalidateQueries({
-      queryKey: ["tickets"],
-    })
+  // Lista de chamados, chamado aberto no painel lateral e indicadores do painel
+  const refresh = (id?: string) => {
+    queryClient.invalidateQueries({ queryKey: ["tickets"] })
+    queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] })
+    if (id) queryClient.invalidateQueries({ queryKey: ["ticket", id] })
   }
 
-  // CREATE
+  /** Aplica a mudança na lista e no chamado aberto antes da resposta; desfaz se der erro */
+  const optimistic = async (id: string, patch: (ticket: TaskT) => TaskT) => {
+    await queryClient.cancelQueries({ queryKey: OPEN_TICKETS })
+    await queryClient.cancelQueries({ queryKey: ["ticket", id] })
+    const previousList = queryClient.getQueryData<TaskT[]>(OPEN_TICKETS)
+    const previousTicket = queryClient.getQueryData<TaskT>(["ticket", id])
+    if (previousList) {
+      queryClient.setQueryData<TaskT[]>(OPEN_TICKETS, previousList.map((t) => (t.id === id ? patch(t) : t)))
+    }
+    if (previousTicket) queryClient.setQueryData<TaskT>(["ticket", id], patch(previousTicket))
+    return { previousList, previousTicket }
+  }
+
+  const rollback = (id: string, context?: { previousList?: TaskT[]; previousTicket?: TaskT }) => {
+    if (context?.previousList) queryClient.setQueryData(OPEN_TICKETS, context.previousList)
+    if (context?.previousTicket) queryClient.setQueryData(["ticket", id], context.previousTicket)
+  }
+
   const createTicket = useMutation({
     mutationFn: ticketsService.newTicket,
-    onSuccess: invalidateTickets,
+    onSuccess: () => refresh(),
   })
 
-  // UPDATE STATUS (with Optimistic Update)
   const updateStatus = useMutation({
-    mutationFn: ({
-      cardId,
-      targetColumnId,
-      history,
-    }: {
-      cardId: string
-      targetColumnId: string
-      history: HistoryItem
-    }) =>
-      ticketsService.updateStatusTicket(
-        cardId,
-        targetColumnId,
-        history
-      ),
-
-    onMutate: async ({ cardId, targetColumnId, history }) => {
-      // Cancel any outgoing refetches (so they don't overwrite our optimistic update)
-      await queryClient.cancelQueries({ queryKey: ["tickets"] })
-
-      // Snapshot the previous value
-      const previousTickets = queryClient.getQueryData<TaskT[]>(["tickets"])
-
-      // Optimistically update to the new value
-      if (previousTickets) {
-        queryClient.setQueryData<TaskT[]>(["tickets"], (old) => {
-          if (!old) return []
-          return old.map((t) => {
-            if (t.id === cardId) {
-              return {
-                ...t,
-                status: targetColumnId,
-                history: [...(t.history || []), history],
-              }
-            }
-            return t
-          })
-        })
-      }
-
-      // Return a context object with the snapshotted value
-      return { previousTickets }
-    },
-
-    // If the mutation fails, use the context returned from onMutate to roll back
-    onError: (_err, _newTodo, context) => {
-      if (context?.previousTickets) {
-        queryClient.setQueryData(["tickets"], context.previousTickets)
-      }
-    },
-
-    // Always refetch after error or success:
-    onSettled: () => {
-      invalidateTickets()
-    },
+    mutationFn: ({ cardId, targetColumnId, history }: { cardId: string; targetColumnId: string; history: HistoryItem }) =>
+      ticketsService.updateStatusTicket(cardId, targetColumnId, history),
+    onMutate: ({ cardId, targetColumnId, history }) =>
+      optimistic(cardId, (t) => ({ ...t, status: targetColumnId, history: [...(t.history ?? []), history] })),
+    onError: (_err, { cardId }, context) => rollback(cardId, context),
+    onSettled: (_data, _err, { cardId }) => refresh(cardId),
   })
 
-  // COMMENT
+  const updateTicket = useMutation({
+    mutationFn: ({ id, changes }: { id: string; changes: TicketEdit }) => ticketsService.updateTicket(id, changes),
+    onMutate: ({ id, changes }) =>
+      optimistic(id, (t) => ({
+        ...t,
+        ...(changes.titulo !== undefined && { titulo: changes.titulo }),
+        ...(changes.descricao !== undefined && { descricao: changes.descricao }),
+        ...(changes.classificacao !== undefined && { classificacao: changes.classificacao }),
+        ...(changes.prioridade !== undefined && { prioridade: changes.prioridade }),
+      })),
+    onError: (_err, { id }, context) => rollback(id, context),
+    onSuccess: (ticket) => queryClient.setQueryData(["ticket", ticket.id], ticket),
+    onSettled: (_data, _err, { id }) => refresh(id),
+  })
+
   const addComment = useMutation({
-    mutationFn: ({
-      ticketId,
-      comment,
-    }: {
-      ticketId: string
-      comment: CommentT
-    }) =>
-      ticketsService.addComment(
-        ticketId,
-        comment
-      ),
-    onSuccess: invalidateTickets,
+    mutationFn: ({ ticketId, comment }: { ticketId: string; comment: CommentT }) =>
+      ticketsService.addComment(ticketId, comment),
+    onMutate: ({ ticketId, comment }) =>
+      optimistic(ticketId, (t) => ({ ...t, comments: [...(t.comments ?? []), comment] })),
+    onError: (_err, { ticketId }, context) => rollback(ticketId, context),
+    onSettled: (_data, _err, { ticketId }) => refresh(ticketId),
   })
 
-  // ARCHIVE
   const archiveTicket = useMutation({
-    mutationFn: ({
-      id,
-      history,
-    }: {
-      id: string
-      history: HistoryItem
-    }) =>
-      ticketsService.updateArchiveTicket(
-        id,
-        history
-      ),
-    onSuccess: invalidateTickets,
+    mutationFn: ({ id, history }: { id: string; history: HistoryItem }) => ticketsService.updateArchiveTicket(id, history),
+    onSuccess: (_data, { id }) => refresh(id),
   })
 
-  // DELETE
   const deleteTicket = useMutation({
     mutationFn: (id: string) => ticketsService.deleteTicket(id),
-    onSuccess: invalidateTickets,
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: ["ticket", id] })
+      refresh()
+    },
   })
 
   return {
     createTicket,
     updateStatus,
+    updateTicket,
     addComment,
     archiveTicket,
     deleteTicket,

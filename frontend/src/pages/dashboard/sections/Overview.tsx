@@ -1,15 +1,15 @@
 import { Link } from 'react-router';
 import {
-  HiOutlineInboxStack,
-  HiOutlinePlusCircle,
-  HiOutlineCheckCircle,
-  HiOutlineShieldCheck,
-  HiOutlineQueueList,
-  HiOutlineChartBar,
-  HiOutlineInboxArrowDown,
-  HiOutlineUserGroup,
-  HiArrowRight,
-} from 'react-icons/hi2';
+  PiTrayBold,
+  PiPlusCircleBold,
+  PiCheckCircleBold,
+  PiShieldCheckBold,
+  PiListBulletsBold,
+  PiChartBarBold,
+  PiTrayArrowDownBold,
+  PiUsersThreeBold,
+  PiArrowRightBold,
+} from 'react-icons/pi';
 
 import { useDashboard } from '../context';
 import { computeDelta, formatDuration } from '../format';
@@ -32,28 +32,28 @@ export default function Overview() {
   const explore = [
     {
       to: { pathname: '/dashboard/fila', search: snapshot.overdue > 0 ? '?situacao=atrasados' : '' },
-      icon: <HiOutlineQueueList />,
+      icon: <PiListBulletsBold />,
       title: 'Fila atual',
       question: 'O que está em aberto agora?',
       highlight: `${snapshot.overdue} fora do prazo · ${snapshot.dueSoon} vencem em breve`,
     },
     {
       to: { pathname: '/dashboard/desempenho', search: periodSearch },
-      icon: <HiOutlineChartBar />,
+      icon: <PiChartBarBold />,
       title: 'Desempenho',
       question: 'Estamos resolvendo rápido?',
       highlight: `Resolução mediana de ${formatDuration(cur.resolutionMedianHours)}`,
     },
     {
       to: { pathname: '/dashboard/demanda', search: periodSearch },
-      icon: <HiOutlineInboxArrowDown />,
+      icon: <PiTrayArrowDownBold />,
       title: 'Demanda',
       question: 'De onde e quando vêm os chamados?',
       highlight: period.byCategory[0] ? `Mais frequente: ${period.byCategory[0].name}` : 'Sem chamados no período',
     },
     {
       to: { pathname: '/dashboard/equipe', search: periodSearch },
-      icon: <HiOutlineUserGroup />,
+      icon: <PiUsersThreeBold />,
       title: 'Equipe',
       question: 'Quem está atendendo?',
       highlight: `${team.length} ${team.length === 1 ? 'pessoa ativa' : 'pessoas ativas'} no período`,
@@ -66,26 +66,26 @@ export default function Overview() {
         <StatTile
           label="Em aberto agora"
           value={snapshot.open}
-          icon={<HiOutlineInboxStack />}
+          icon={<PiTrayBold />}
           hint={`${snapshot.overdue} fora do prazo · ${snapshot.unanswered} sem atendimento`}
         />
         <StatTile
           label="Abertos no período"
           value={cur.created}
-          icon={<HiOutlinePlusCircle />}
+          icon={<PiPlusCircleBold />}
           delta={computeDelta(cur.created, prev.created, 'none')}
         />
         <StatTile
           label="Finalizados no período"
           value={cur.resolved}
-          icon={<HiOutlineCheckCircle />}
+          icon={<PiCheckCircleBold />}
           delta={computeDelta(cur.resolved, prev.resolved, 'up')}
           hint={`Saldo da fila: ${balance > 0 ? '+' : ''}${balance}`}
         />
         <StatTile
           label="Dentro do prazo"
           value={cur.slaCompliance === null ? '—' : `${cur.slaCompliance}%`}
-          icon={<HiOutlineShieldCheck />}
+          icon={<PiShieldCheckBold />}
           delta={computeDelta(cur.slaCompliance, prev.slaCompliance, 'up', 'points')}
           hint="Dos finalizados no período"
         />
@@ -114,7 +114,7 @@ export default function Overview() {
               className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark"
             >
               Ver os {snapshot.open} chamados em aberto
-              <HiArrowRight aria-hidden="true" />
+              <PiArrowRightBold aria-hidden="true" />
             </Link>
           )}
         </Panel>
@@ -135,7 +135,7 @@ export default function Overview() {
                     <span className="block text-xs text-slate-500">{item.question}</span>
                     <span className="mt-0.5 block truncate text-xs font-medium text-slate-700">{item.highlight}</span>
                   </span>
-                  <HiArrowRight className="flex-shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                  <PiArrowRightBold className="flex-shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                 </Link>
               </li>
             ))}

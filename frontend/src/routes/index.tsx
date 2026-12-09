@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import { Navigate } from "react-router";
 import Layout from "../layout";
@@ -6,7 +6,7 @@ import { PrivateLayout } from "../layout/privateLayout";
 import { SectorGuard } from "../components/SectorGuard";
 import { PageLoader } from "../components/PageLoader";
 
-const Boards = lazy(() => import("../pages/boards"));
+const Tickets = lazy(() => import("../pages/tickets"));
 const NewCall = lazy(() => import("../pages/newcall"));
 const Dashboard = lazy(() => import("../pages/dashboard"));
 const DashboardOverview = lazy(() => import("../pages/dashboard/sections/Overview"));
@@ -15,81 +15,45 @@ const DashboardPerformance = lazy(() => import("../pages/dashboard/sections/Perf
 const DashboardDemand = lazy(() => import("../pages/dashboard/sections/Demand"));
 const DashboardTeam = lazy(() => import("../pages/dashboard/sections/Team"));
 const Login = lazy(() => import("../pages/login"));
-const Archive = lazy(() => import("../pages/archive"));
-const RegisterUser = lazy(() => import("../pages/register"));
+const Cadastros = lazy(() => import("../pages/cadastros"));
 const Users = lazy(() => import("../pages/users"));
+
+const page = (element: ReactNode) => <Suspense fallback={<PageLoader />}>{element}</Suspense>;
+const adminPage = (element: ReactNode) => page(<SectorGuard allowed={["ADMIN"]}>{element}</SectorGuard>);
 
 const routes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
-      {
-        path: "login",
-        element: <Suspense fallback={<PageLoader />}><Login /></Suspense>,
-      },
+      { path: "login", element: page(<Login />) },
       {
         element: <PrivateLayout />,
         children: [
-          {
-            index: true,
-            element: <Navigate to="/dashboard" replace />,
-          },
-          {
-            path: "chamados",
-            element: <Suspense fallback={<PageLoader />}><Boards /></Suspense>,
-          },
-          {
-            path: "novochamado",
-            element: <Suspense fallback={<PageLoader />}><NewCall /></Suspense>,
-          },
+          { index: true, element: <Navigate to="/dashboard" replace /> },
+          // Uma rota só para a lista e o chamado aberto: o painel lateral abre sem recarregar a lista
+          { path: "chamados/:ticketId?", element: page(<Tickets />) },
+          { path: "chamados/novo", element: page(<NewCall />) },
           {
             path: "dashboard",
-            element: <Suspense fallback={<PageLoader />}><Dashboard /></Suspense>,
+            element: page(<Dashboard />),
             children: [
-              { index: true, element: <Suspense fallback={<PageLoader />}><DashboardOverview /></Suspense> },
-              { path: "fila", element: <Suspense fallback={<PageLoader />}><DashboardQueue /></Suspense> },
-              { path: "desempenho", element: <Suspense fallback={<PageLoader />}><DashboardPerformance /></Suspense> },
-              { path: "demanda", element: <Suspense fallback={<PageLoader />}><DashboardDemand /></Suspense> },
-              { path: "equipe", element: <Suspense fallback={<PageLoader />}><DashboardTeam /></Suspense> },
+              { index: true, element: page(<DashboardOverview />) },
+              { path: "fila", element: page(<DashboardQueue />) },
+              { path: "desempenho", element: page(<DashboardPerformance />) },
+              { path: "demanda", element: page(<DashboardDemand />) },
+              { path: "equipe", element: page(<DashboardTeam />) },
             ],
           },
-          {
-            path: "arquivados",
-            element: (
-              <Suspense fallback={<PageLoader />}>
-                <SectorGuard allowed={["ADMIN"]}>
-                  <Archive />
-                </SectorGuard>
-              </Suspense>
-            ),
-          },
-          {
-            path: "cadastro-usuario",
-            element: (
-              <Suspense fallback={<PageLoader />}>
-                <SectorGuard allowed={["ADMIN"]}>
-                  <RegisterUser />
-                </SectorGuard>
-              </Suspense>
-            ),
-          },
-          {
-            path: "usuarios",
-            element: (
-              <Suspense fallback={<PageLoader />}>
-                <SectorGuard allowed={["ADMIN"]}>
-                  <Users />
-                </SectorGuard>
-              </Suspense>
-            ),
-          },
+          { path: "cadastros", element: adminPage(<Cadastros />) },
+          { path: "usuarios", element: adminPage(<Users />) },
 
+          // Endereços antigos, para favoritos e links salvos continuarem funcionando
+          { path: "novochamado", element: <Navigate to="/chamados/novo" replace /> },
+          { path: "arquivados", element: <Navigate to="/chamados?aba=arquivados" replace /> },
+          { path: "cadastro-usuario", element: <Navigate to="/usuarios?novo=1" replace /> },
         ],
       },
-      {
-        path: "*",
-        element: <Navigate to='/login' replace />,
-      },
+      { path: "*", element: <Navigate to="/login" replace /> },
     ],
   },
 ];

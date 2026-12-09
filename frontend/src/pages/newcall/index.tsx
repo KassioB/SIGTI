@@ -1,600 +1,327 @@
-import { useState, useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
-import axios from "axios";
-import {
-  MdOutlineFileUpload,
-  MdTitle,
-  MdPerson,
-  MdCategory,
-  MdComputer,
-  MdDescription,
-  MdLabel,
-  MdPriorityHigh,
-  MdSend,
-  MdAdd,
-  MdKeyboardArrowDown,
-} from "react-icons/md";
+import { useEffect, useState, type DragEvent, type ReactNode } from "react"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import { Link, useNavigate } from "react-router"
+import axios from "axios"
+import { PiCloudArrowUpBold, PiFileBold, PiXBold } from "react-icons/pi"
 
-import { useNavigate } from "react-router";
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { LookupCombobox } from "@/components/lookups/LookupCombobox"
+import { PageBody, PageHeader } from "@/components/PageHeader"
+import { useLookup } from "@/hooks/useLookups"
+import { useTicketMutations } from "@/hooks/useTicketMutations"
+import { useToast } from "@/hooks/useToast"
+import { formatDayTime, formatDuration } from "@/lib/format"
+import { CLASSIFICATIONS, PRIORITIES, PRIORITY_META, type Priority } from "@/lib/ticket-meta"
+import { cn } from "@/lib/utils"
 
-import { useToast } from "../../hooks/useToast";
-
-import { useTicketMutations } from "../../hooks/useTicketMutations";
-import RequesterModal from "../../components/RequesterModal";
-import CategoryModal from "../../components/CategoryModal";
-import EquipmentModal from "../../components/EquipmentModal";
-import api from "../../services/api";
-import type { RequesterT, CategoryT, EquipmentT } from "../../types";
-
-interface FormData {
-  titulo: string;
-  descricao: string;
-  classificacao: string;
-  prioridade: string;
-  categoryId: string;
-  equipmentId: string;
-  requesterId: string;
+type FormValues = {
+  titulo: string
+  descricao: string
+  classificacao: string
+  prioridade: Priority
+  requesterId: string
+  categoryId: string
+  equipmentId: string
 }
 
-const priorities = [
-  { value: "Baixa", label: "Baixa", activeClass: "bg-green-500 text-white border-green-500 shadow-lg shadow-green-200", inactiveClass: "text-green-600 hover:bg-green-50 border-green-200 bg-white" },
-  { value: "Média", label: "Média", activeClass: "bg-amber-500 text-white border-amber-500 shadow-lg shadow-amber-200", inactiveClass: "text-amber-600 hover:bg-amber-50 border-amber-200 bg-white" },
-  { value: "Alta", label: "Alta", activeClass: "bg-orange-500 text-white border-orange-500 shadow-lg shadow-orange-200", inactiveClass: "text-orange-600 hover:bg-orange-50 border-orange-200 bg-white" },
-  { value: "Crítica", label: "Crítica", activeClass: "bg-red-600 text-white border-red-600 shadow-lg shadow-red-200", inactiveClass: "text-red-600 hover:bg-red-50 border-red-200 bg-white" },
-];
+/** Mesmo limite do upload no backend (lib/multer.ts) */
+const MAX_FILE_MB = 5
+const errorClass = "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/10"
 
-const CLASSIFICATION_OPTIONS = ["Erro", "Dúvida", "Solicitação", "Configuração", "Outros"];
-
-const NO_ITEMS: never[] = [];
-
-/** Lista de apoio do formulário (solicitantes, categorias, equipamentos), recarregada após um cadastro */
-function useLookupList<T>(path: string) {
-  const { data, refetch } = useQuery({
-    queryKey: ["lookup", path],
-    queryFn: async () => (await api.get<T[]>(path)).data,
-  });
-  return { items: data ?? (NO_ITEMS as T[]), reload: () => void refetch() };
+function Field({ label, htmlFor, error, hint, children }: { label: string; htmlFor: string; error?: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={htmlFor}>{label}</Label>
+        {hint && <span className="text-xs text-slate-400">{hint}</span>}
+      </div>
+      {children}
+      {error && <p className="text-xs font-medium text-destructive">{error}</p>}
+    </div>
+  )
 }
 
 const NewCall = () => {
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [isRequesterModalOpen, setIsRequesterModalOpen] = useState(false);
-  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const [isEquipmentModalOpen, setIsEquipmentModalOpen] = useState(false);
-  const { items: requesters, reload: reloadRequesters } = useLookupList<RequesterT>("/requesters");
-  const { items: categories, reload: reloadCategories } = useLookupList<CategoryT>("/categories");
-  const { items: equipments, reload: reloadEquipments } = useLookupList<EquipmentT>("/equipments");
-  const [requesterSearch, setRequesterSearch] = useState("");
-  const [categorySearch, setCategorySearch] = useState("");
-  const [equipmentSearch, setEquipmentSearch] = useState("");
-  const [classificationSearch, setClassificationSearch] = useState("");
-  const [showRequesterDropdown, setShowRequesterDropdown] = useState(false);
-  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
-  const [showEquipmentDropdown, setShowEquipmentDropdown] = useState(false);
-  const [showClassificationDropdown, setShowClassificationDropdown] = useState(false);
-  const navigate = useNavigate();
-  const { showMessage } = useToast();
-  const { createTicket } = useTicketMutations();
-
+  const navigate = useNavigate()
+  const { showMessage } = useToast()
+  const { createTicket } = useTicketMutations()
+  const { items: requesters } = useLookup("requesters")
+  const [file, setFile] = useState<File | null>(null)
+  const [dragging, setDragging] = useState(false)
+  // Relógio do prazo estimado, atualizado a cada 30 s
+  const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    const handleClickOutside = () => {
-      setShowRequesterDropdown(false);
-      setShowCategoryDropdown(false);
-      setShowEquipmentDropdown(false);
-      setShowClassificationDropdown(false);
-    };
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, []);
-
-  const filteredRequesters = useMemo(() => {
-    if (!requesterSearch.trim()) return requesters;
-    const search = requesterSearch.toLowerCase();
-    return requesters.filter(r => 
-      r.nome.toLowerCase().includes(search) || 
-      r.setor.toLowerCase().includes(search)
-    );
-  }, [requesters, requesterSearch]);
-
-  const filteredCategories = useMemo(() => {
-    if (!categorySearch.trim()) return categories;
-    const search = categorySearch.toLowerCase();
-    return categories.filter(c => c.descricao.toLowerCase().includes(search));
-  }, [categories, categorySearch]);
-
-  const filteredEquipments = useMemo(() => {
-    if (!equipmentSearch.trim()) return equipments;
-    const search = equipmentSearch.toLowerCase();
-    return equipments.filter(e => 
-      e.nome.toLowerCase().includes(search) || 
-      e.marcaModelo.toLowerCase().includes(search)
-    );
-  }, [equipments, equipmentSearch]);
-
-  const filteredClassifications = useMemo(() => {
-    if (!classificationSearch.trim()) return CLASSIFICATION_OPTIONS;
-    const search = classificationSearch.toLowerCase();
-    return CLASSIFICATION_OPTIONS.filter(opt => opt.toLowerCase().includes(search));
-  }, [classificationSearch]);
+    const timer = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
 
   const {
     register,
-    handleSubmit,
-    reset,
     control,
-    setValue,
-    formState: { errors },
-  } = useForm<FormData>();
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    defaultValues: { titulo: "", descricao: "", classificacao: "", prioridade: "Média", requesterId: "", categoryId: "", equipmentId: "" },
+  })
 
-  const selectedPriority = useWatch({ control, name: "prioridade", defaultValue: "Baixa" });
+  const prioridade = useWatch({ control, name: "prioridade" })
+  const requesterId = useWatch({ control, name: "requesterId" })
+  const requester = requesters.find((r) => r.id === requesterId)
+  const slaHours = PRIORITY_META[prioridade].slaHours
+  const dueAt = new Date(now + slaHours * 3_600_000)
 
-  const onSubmit = async (data: FormData) => {
-    try {
-      const protocolo = new Date().toISOString().replace(/\D/g, "").slice(0, 17);
-      const selectedRequester = requesters.find(r => r.id === data.requesterId);
-
-      const formData = new FormData();
-      formData.append("titulo", data.titulo);
-      formData.append("descricao", data.descricao);
-      formData.append("classificacao", data.classificacao);
-      formData.append("prioridade", data.prioridade);
-      formData.append("protocolo", protocolo);
-      formData.append("requesterId", data.requesterId);
-      formData.append("categoryId", data.categoryId);
-      formData.append("equipmentId", data.equipmentId);
-      formData.append("solicitante", selectedRequester ? selectedRequester.nome : "Analista de TI");
-      formData.append("departamento", selectedRequester ? selectedRequester.setor : "TI");
-      
-      if (file) {
-        formData.append("anexo", file);
-      }
-
-      await createTicket.mutateAsync(formData);
-      showMessage("Chamado criado com sucesso!", "success");
-      reset();
-      navigate("/chamados");
-    } catch (error) {
-      console.error("Erro ao criar chamado:", error);
-      let errorMsg = "Erro desconhecido";
-      if (axios.isAxiosError(error)) {
-        errorMsg = error.response?.data?.error || error.message;
-      } else if (error instanceof Error) {
-        errorMsg = error.message;
-      }
-      showMessage(`Erro ao criar chamado: ${errorMsg}`, "error");
+  const pickFile = (picked: File | undefined) => {
+    if (!picked) return
+    if (picked.size > MAX_FILE_MB * 1024 * 1024) {
+      showMessage(`O anexo pode ter até ${MAX_FILE_MB} MB.`, "error")
+      return
     }
-  };
+    setFile(picked)
+  }
 
-  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const droppedFile = e.dataTransfer.files[0];
-    if (droppedFile) setFile(droppedFile);
-  };
+  const onDrop = (event: DragEvent<HTMLLabelElement>) => {
+    event.preventDefault()
+    setDragging(false)
+    pickFile(event.dataTransfer.files[0])
+  }
 
-  const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
+  const onSubmit = async (values: FormValues) => {
+    if (!requester) {
+      showMessage("Não encontrei o solicitante escolhido. Escolha de novo.", "error")
+      return
+    }
+    const formData = new FormData()
+    formData.append("protocolo", new Date().toISOString().replace(/\D/g, "").slice(0, 17))
+    formData.append("titulo", values.titulo.trim())
+    formData.append("descricao", values.descricao.trim())
+    formData.append("classificacao", values.classificacao)
+    formData.append("prioridade", values.prioridade)
+    formData.append("requesterId", values.requesterId)
+    formData.append("solicitante", requester.nome)
+    formData.append("departamento", requester.setor)
+    // Opcionais só vão quando escolhidos
+    if (values.categoryId) formData.append("categoryId", values.categoryId)
+    if (values.equipmentId) formData.append("equipmentId", values.equipmentId)
+    if (file) formData.append("anexo", file)
 
-  const handleDragLeave = () => setIsDragging(false);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) setFile(selectedFile);
-  };
-
-  const inputClass = "w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 text-sm focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10 transition shadow-sm";
-  const labelClass = "text-sm font-semibold text-slate-700 flex items-center gap-2";
+    try {
+      const created = await createTicket.mutateAsync(formData)
+      showMessage(`Chamado ${created.protocolo} aberto.`, "success")
+      navigate(`/chamados/${created.id}`)
+    } catch (error) {
+      const message = axios.isAxiosError(error) ? error.response?.data?.error : null
+      showMessage(message || "Não foi possível abrir o chamado. Tente de novo.", "error")
+    }
+  }
 
   return (
-    <div className="flex flex-col bg-slate-50 min-h-full">
-      <div className="flex-shrink-0 bg-white/80 backdrop-blur-xl border-b border-slate-200/50 px-4 md:px-8 pt-5 md:pt-7 pb-4 md:pb-5 shadow-sm">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-accent/20">
-            <MdTitle className="text-white" size={24} />
-          </div>
-          <div>
-            <h1 
-              className="text-xl font-bold text-slate-800 leading-tight"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              Novo Chamado
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5 font-medium">
-              Preencha os dados abaixo para abrir um novo ticket
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-full">
+      <PageHeader title="Novo chamado" description="Descreva o problema e quem precisa de ajuda. O prazo começa a contar quando o chamado é aberto." />
 
-      <div className="p-4 md:p-8">
-        <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl mx-auto">
-          <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-r from-primary to-accent px-6 py-4">
-              <h2 
-                className="text-white font-semibold text-lg flex items-center gap-2"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
-                <MdTitle className="text-xl" />
-                Informações do Chamado
-              </h2>
-            </div>
-            <div className="p-6 space-y-6">
-              <div className="grid gap-6 md:grid-cols-2">
-                <div className="md:col-span-2">
-                  <label className={`${labelClass} mb-2 block`}>
-                    <MdTitle className="text-primary" />
-                    Título do Chamado *
-                  </label>
-                  <input
-                    className={`${inputClass} ${errors.titulo ? "border-red-400 focus:border-red-400 focus:ring-red-100" : ""}`}
-                    placeholder="Ex: Computador não liga"
-                    disabled={createTicket.isPending}
-                    {...register("titulo", { required: true })}
+      <PageBody>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="space-y-6">
+            <Card>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-base">O que aconteceu</CardTitle>
+                <CardDescription>Um título curto ajuda a achar o chamado depois.</CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-5">
+                <Field label="Título" htmlFor="titulo" error={errors.titulo?.message}>
+                  <Input
+                    id="titulo"
+                    placeholder="Ex.: Impressora da recepção não imprime"
+                    aria-invalid={!!errors.titulo}
+                    className={cn(errors.titulo && errorClass)}
+                    {...register("titulo", { validate: (v) => v.trim().length > 0 || "Informe um título." })}
                   />
-                  {errors.titulo && <span className="text-red-500 text-xs mt-1">Campo obrigatório!</span>}
-                </div>
+                </Field>
 
-                <div className="relative" onClick={(e) => e.stopPropagation()}>
-                  <label className={`${labelClass} mb-2 block`}>
-                    <MdPerson className="text-primary" />
-                    Solicitante *
-                  </label>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <input
-                        type="text"
-                        value={requesterSearch}
-                        onChange={(e) => {
-                          setRequesterSearch(e.target.value);
-                          setShowRequesterDropdown(true);
-                          setValue("requesterId", "", { shouldValidate: true }); // Clear ID if typing
-                        }}
-                        onFocus={() => {
-                          setShowRequesterDropdown(true);
-                          setShowCategoryDropdown(false);
-                          setShowEquipmentDropdown(false);
-                          setShowClassificationDropdown(false);
-                        }}
-                        onClick={() => setShowRequesterDropdown(true)}
-                        className={`${inputClass} w-full ${errors.requesterId ? "border-red-400" : ""}`}
-                        placeholder="Digite para buscar..."
-                      />
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <MdKeyboardArrowDown className={`text-gray-400 transition-transform ${showRequesterDropdown ? "rotate-180" : ""}`} />
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsRequesterModalOpen(true)}
-                      className="px-3 bg-primary/5 border border-primary/20 text-primary rounded-xl hover:bg-primary/10 transition-colors flex items-center justify-center shadow-sm"
-                    >
-                      <MdAdd className="text-xl" />
-                    </button>
-                  </div>
-                  {showRequesterDropdown && (
-                    <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-auto animate-fadeIn">
-                      {filteredRequesters.length > 0 ? (
-                        filteredRequesters.map((r) => (
-                          <div
-                            key={r.id}
-                            className="px-4 py-2 hover:bg-primary/5 cursor-pointer text-sm text-gray-700 border-b border-gray-50 last:border-0"
-                            onClick={() => {
-                              setRequesterSearch(`${r.nome} - ${r.setor}`);
-                              setShowRequesterDropdown(false);
-                              setValue("requesterId", r.id, { shouldValidate: true });
-                            }}
-                          >
-                            <div className="font-medium">{r.nome}</div>
-                            <div className="text-xs text-gray-400">{r.setor}</div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="px-4 py-3 text-sm text-gray-400 italic">Nenhum resultado encontrado</div>
+                <Field label="Descrição" htmlFor="descricao" error={errors.descricao?.message}>
+                  <Textarea
+                    id="descricao"
+                    rows={5}
+                    placeholder="O que a pessoa estava fazendo, o que apareceu na tela e desde quando acontece."
+                    aria-invalid={!!errors.descricao}
+                    className={cn(errors.descricao && errorClass)}
+                    {...register("descricao", { validate: (v) => v.trim().length > 0 || "Descreva o problema." })}
+                  />
+                </Field>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Classificação" htmlFor="classificacao" error={errors.classificacao?.message}>
+                    <Controller
+                      control={control}
+                      name="classificacao"
+                      rules={{ required: "Escolha a classificação." }}
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger id="classificacao" aria-invalid={!!errors.classificacao} className={cn(errors.classificacao && "border-destructive")}>
+                            <SelectValue placeholder="Escolha" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {CLASSIFICATIONS.map((option) => (
+                              <SelectItem key={option} value={option}>
+                                {option}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       )}
-                    </div>
-                  )}
-                  <input type="hidden" {...register("requesterId", { required: true })} id="requesterId" />
-                  {errors.requesterId && <span className="text-red-500 text-xs mt-1">Campo obrigatório!</span>}
-                </div>
-
-                <div className="relative" onClick={(e) => e.stopPropagation()}>
-                  <label className={`${labelClass} mb-2 block`}>
-                    <MdCategory className="text-primary" />
-                    Categoria *
-                  </label>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <input
-                        type="text"
-                        value={categorySearch}
-                        onChange={(e) => {
-                          setCategorySearch(e.target.value);
-                          setShowCategoryDropdown(true);
-                          setValue("categoryId", "", { shouldValidate: true }); // Clear ID if typing
-                        }}
-                        onFocus={() => {
-                          setShowCategoryDropdown(true);
-                          setShowRequesterDropdown(false);
-                          setShowEquipmentDropdown(false);
-                          setShowClassificationDropdown(false);
-                        }}
-                        onClick={() => setShowCategoryDropdown(true)}
-                        className={`${inputClass} w-full ${errors.categoryId ? "border-red-400" : ""}`}
-                        placeholder="Digite para buscar..."
-                      />
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <MdKeyboardArrowDown className={`text-gray-400 transition-transform ${showCategoryDropdown ? "rotate-180" : ""}`} />
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsCategoryModalOpen(true)}
-                      className="px-3 bg-primary/5 border border-primary/20 text-primary rounded-xl hover:bg-primary/10 transition-colors flex items-center justify-center shadow-sm"
-                    >
-                      <MdAdd className="text-xl" />
-                    </button>
-                  </div>
-                  {showCategoryDropdown && (
-                    <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-auto animate-fadeIn">
-                      {filteredCategories.length > 0 ? (
-                        filteredCategories.map((cat) => (
-                          <div
-                            key={cat.id}
-                            className="px-4 py-3 hover:bg-primary/5 cursor-pointer text-sm text-gray-700 border-b border-gray-50 last:border-0"
-                            onClick={() => {
-                              setCategorySearch(cat.descricao);
-                              setShowCategoryDropdown(false);
-                              setValue("categoryId", cat.id, { shouldValidate: true });
-                            }}
-                          >
-                            {cat.descricao}
-                          </div>
-                        ))
-                      ) : (
-                        <div className="px-4 py-3 text-sm text-gray-400 italic">Nenhuma categoria encontrada</div>
-                      )}
-                    </div>
-                  )}
-                  <input type="hidden" {...register("categoryId", { required: true })} id="categoryId" />
-                  {errors.categoryId && <span className="text-red-500 text-xs mt-1">Campo obrigatório!</span>}
-                </div>
-
-                <div className="relative" onClick={(e) => e.stopPropagation()}>
-                  <label className={`${labelClass} mb-2 block`}>
-                    <MdComputer className="text-primary" />
-                    Equipamento *
-                  </label>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <input
-                        type="text"
-                        value={equipmentSearch}
-                        onChange={(e) => {
-                          setEquipmentSearch(e.target.value);
-                          setShowEquipmentDropdown(true);
-                          setValue("equipmentId", "", { shouldValidate: true }); // Clear ID if typing
-                        }}
-                        onFocus={() => {
-                          setShowEquipmentDropdown(true);
-                          setShowRequesterDropdown(false);
-                          setShowCategoryDropdown(false);
-                          setShowClassificationDropdown(false);
-                        }}
-                        onClick={() => setShowEquipmentDropdown(true)}
-                        className={`${inputClass} w-full ${errors.equipmentId ? "border-red-400" : ""}`}
-                        placeholder="Digite para buscar..."
-                      />
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <MdKeyboardArrowDown className={`text-gray-400 transition-transform ${showEquipmentDropdown ? "rotate-180" : ""}`} />
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsEquipmentModalOpen(true)}
-                      className="px-3 bg-primary/5 border border-primary/20 text-primary rounded-xl hover:bg-primary/10 transition-colors flex items-center justify-center shadow-sm"
-                    >
-                      <MdAdd className="text-xl" />
-                    </button>
-                  </div>
-                  {showEquipmentDropdown && (
-                    <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-auto animate-fadeIn">
-                      {filteredEquipments.length > 0 ? (
-                        filteredEquipments.map((eq) => (
-                          <div
-                            key={eq.id}
-                            className="px-4 py-2 hover:bg-primary/5 cursor-pointer text-sm text-gray-700 border-b border-gray-50 last:border-0"
-                            onClick={() => {
-                              setEquipmentSearch(`${eq.nome} - ${eq.marcaModelo}`);
-                              setShowEquipmentDropdown(false);
-                              setValue("equipmentId", eq.id, { shouldValidate: true });
-                            }}
-                          >
-                            <div className="font-medium">{eq.nome}</div>
-                            <div className="text-xs text-gray-400">{eq.marcaModelo}</div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="px-4 py-3 text-sm text-gray-400 italic">Nenhum equipamento encontrado</div>
-                      )}
-                    </div>
-                  )}
-                  <input type="hidden" {...register("equipmentId", { required: true })} id="equipmentId" />
-                  {errors.equipmentId && <span className="text-red-500 text-xs mt-1">Campo obrigatório!</span>}
-                </div>
-
-                <div className="relative" onClick={(e) => e.stopPropagation()}>
-                  <label className={`${labelClass} mb-2 block`}>
-                    <MdLabel className="text-primary" />
-                    Classificação *
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={classificationSearch}
-                      onChange={(e) => {
-                        setClassificationSearch(e.target.value);
-                        setShowClassificationDropdown(true);
-                        setValue("classificacao", "", { shouldValidate: true }); // Clear value if typing
-                      }}
-                      onFocus={() => {
-                        setShowClassificationDropdown(true);
-                        setShowRequesterDropdown(false);
-                        setShowCategoryDropdown(false);
-                        setShowEquipmentDropdown(false);
-                      }}
-                      onClick={() => setShowClassificationDropdown(true)}
-                      className={`${inputClass} w-full ${errors.classificacao ? "border-red-400" : ""}`}
-                      placeholder="Selecione ou digite..."
                     />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <MdKeyboardArrowDown className={`text-gray-400 transition-transform ${showClassificationDropdown ? "rotate-180" : ""}`} />
-                    </div>
-                  </div>
-                  {showClassificationDropdown && (
-                    <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-auto animate-fadeIn">
-                      {filteredClassifications.length > 0 ? (
-                        filteredClassifications.map((opt) => (
-                          <div
-                            key={opt}
-                            className="px-4 py-3 hover:bg-primary/5 cursor-pointer text-sm text-gray-700 border-b border-gray-50 last:border-0"
-                            onClick={() => {
-                              setClassificationSearch(opt);
-                              setShowClassificationDropdown(false);
-                              setValue("classificacao", opt, { shouldValidate: true });
-                            }}
-                          >
-                            {opt}
-                          </div>
-                        ))
-                      ) : (
-                        <div className="px-4 py-3 text-sm text-gray-400 italic">Nenhum resultado</div>
+                  </Field>
+
+                  <Field label="Anexo" htmlFor="anexo" hint={`Imagem ou PDF, até ${MAX_FILE_MB} MB`}>
+                    {file ? (
+                      <div className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-1 text-sm">
+                        <PiFileBold className="shrink-0 text-slate-500" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 truncate font-medium text-slate-700" title={file.name}>
+                          {file.name}
+                        </span>
+                        <span className="shrink-0 text-xs tabular-nums text-slate-400">{(file.size / 1024 / 1024).toFixed(1)} MB</span>
+                        <Button type="button" variant="ghost" size="sm" className="w-8 px-0" onClick={() => setFile(null)} aria-label="Remover anexo">
+                          <PiXBold aria-hidden="true" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <label
+                        htmlFor="anexo"
+                        onDragOver={(e) => {
+                          e.preventDefault()
+                          setDragging(true)
+                        }}
+                        onDragLeave={() => setDragging(false)}
+                        onDrop={onDrop}
+                        className={cn(
+                          "flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed px-3 text-sm transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10",
+                          dragging ? "border-primary bg-primary/5 text-primary" : "border-slate-300 bg-white text-slate-500 hover:border-slate-400",
+                        )}
+                      >
+                        <PiCloudArrowUpBold className="shrink-0" aria-hidden="true" />
+                        <span className="truncate">
+                          Arraste ou <span className="font-semibold text-primary">escolha um arquivo</span>
+                        </span>
+                        <input id="anexo" type="file" accept="image/*,.pdf" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
+                      </label>
+                    )}
+                  </Field>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-base">Quem pediu e onde</CardTitle>
+                <CardDescription>Não achou na lista? Cadastre pela própria busca.</CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Field label="Solicitante" htmlFor="solicitante" error={errors.requesterId?.message}>
+                    <Controller
+                      control={control}
+                      name="requesterId"
+                      rules={{ required: "Escolha quem pediu ajuda." }}
+                      render={({ field }) => (
+                        <LookupCombobox
+                          kind="requesters"
+                          id="solicitante"
+                          value={field.value}
+                          onChange={field.onChange}
+                          placeholder="Buscar pelo nome ou setor"
+                          invalid={!!errors.requesterId}
+                        />
                       )}
+                    />
+                  </Field>
+                </div>
+                <Field label="Categoria" htmlFor="categoria" hint="Opcional">
+                  <Controller
+                    control={control}
+                    name="categoryId"
+                    render={({ field }) => (
+                      <LookupCombobox kind="categories" id="categoria" value={field.value} onChange={field.onChange} placeholder="Escolha a categoria" clearable />
+                    )}
+                  />
+                </Field>
+                <Field label="Equipamento" htmlFor="equipamento" hint="Opcional">
+                  <Controller
+                    control={control}
+                    name="equipmentId"
+                    render={({ field }) => (
+                      <LookupCombobox kind="equipments" id="equipamento" value={field.value} onChange={field.onChange} placeholder="Escolha o equipamento" clearable />
+                    )}
+                  />
+                </Field>
+              </CardContent>
+            </Card>
+          </div>
+
+          <aside className="space-y-4 lg:sticky lg:top-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Prioridade</CardTitle>
+                <CardDescription>Define o prazo de atendimento.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Controller
+                  control={control}
+                  name="prioridade"
+                  render={({ field }) => (
+                    <div role="radiogroup" aria-label="Prioridade" className="grid gap-1.5">
+                      {PRIORITIES.map((p) => {
+                        const meta = PRIORITY_META[p]
+                        const checked = field.value === p
+                        return (
+                          <button
+                            key={p}
+                            type="button"
+                            role="radio"
+                            aria-checked={checked}
+                            onClick={() => field.onChange(p)}
+                            className={cn(
+                              "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
+                              checked ? "border-primary bg-primary/5" : "border-slate-200 hover:border-slate-300 hover:bg-slate-50",
+                            )}
+                          >
+                            <span className={cn("size-2.5 shrink-0 rounded-full", meta.dot)} aria-hidden="true" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold text-slate-900">{p}</span>
+                              <span className="block truncate text-xs text-slate-500">{meta.hint}</span>
+                            </span>
+                            <span className={cn("text-xs font-semibold tabular-nums", checked ? "text-primary" : "text-slate-400")}>
+                              {formatDuration(meta.slaHours)}
+                            </span>
+                          </button>
+                        )
+                      })}
                     </div>
                   )}
-                  <input type="hidden" {...register("classificacao", { required: true })} id="classificacao" />
-                  {errors.classificacao && <span className="text-red-500 text-xs mt-1">Campo obrigatório!</span>}
-                </div>
-              </div>
-
-              <div>
-                <label className={`${labelClass} mb-2 block`}>
-                  <MdDescription className="text-primary" />
-                  Descrição *
-                </label>
-                <textarea
-                  className={`${inputClass} min-h-[120px] resize-y ${errors.descricao ? "border-red-400" : ""}`}
-                  placeholder="Descreva o problema com o máximo de detalhes possível..."
-                  disabled={createTicket.isPending}
-                  {...register("descricao", { required: true })}
                 />
-                {errors.descricao && <span className="text-red-500 text-xs mt-1">Campo obrigatório!</span>}
-              </div>
-
-              <div>
-                <label className={`${labelClass} mb-3 block`}>
-                  <MdPriorityHigh className="text-primary" />
-                  Prioridade *
-                </label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {priorities.map((p) => (
-                    <label
-                      key={p.value}
-                      className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 text-center
-                        ${selectedPriority === p.value ? p.activeClass : p.inactiveClass}
-                      `}
-                    >
-                      <input
-                        type="radio"
-                        value={p.value}
-                        className="sr-only"
-                        {...register("prioridade", { required: true })}
-                      />
-                      {p.label}
-                    </label>
-                  ))}
+                <div className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm">
+                  <span className="text-slate-500">Prazo de atendimento: </span>
+                  <span className="font-semibold text-slate-900">{formatDayTime(dueAt)}</span>
                 </div>
-                {errors.prioridade && <span className="text-red-500 text-xs mt-2">Campo obrigatório!</span>}
-              </div>
+              </CardContent>
+            </Card>
 
-              <div>
-                <label className={`${labelClass} mb-2 block`}>
-                  <MdOutlineFileUpload className="text-primary" />
-                  Anexo (opcional)
-                </label>
-                <label
-                  htmlFor="fileInput"
-                  onDrop={handleDrop}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  className={`flex flex-col items-center justify-center py-6 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200
-                    ${isDragging ? "border-blue-400 bg-blue-50" : file ? "border-gray-300 bg-gray-50" : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"}
-                  `}
-                >
-                  {file ? (
-                    <>
-                      <p className="text-gray-700 font-medium text-sm">{file.name}</p>
-                      <p className="text-gray-400 text-xs mt-1">Clique para trocar o arquivo</p>
-                    </>
-                  ) : (
-                    <>
-                      <MdOutlineFileUpload size={32} className="text-gray-400 mb-2" />
-                      <p className="text-gray-500 text-sm">Arraste e solte ou clique para selecionar</p>
-                      <p className="text-gray-400 text-xs mt-1">PDF, imagens (PNG, JPG)</p>
-                    </>
-                  )}
-                </label>
-                <input
-                  id="fileInput"
-                  type="file"
-                  className="hidden"
-                  accept="image/*,.pdf"
-                  onChange={handleFileChange}
-                />
-              </div>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row lg:flex-col">
+              <Button type="button" variant="outline" className="sm:flex-1 lg:flex-none" asChild>
+                <Link to="/chamados">Cancelar</Link>
+              </Button>
+              <Button type="submit" className="sm:flex-1 lg:order-first lg:flex-none" disabled={isSubmitting}>
+                {isSubmitting ? "Abrindo..." : "Abrir chamado"}
+              </Button>
             </div>
-            </div>
-
-            <div className="flex justify-end gap-3 mt-6">
-              <button
-                type="button"
-                onClick={() => reset()}
-                className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl font-medium text-sm hover:bg-gray-200 transition-colors border border-gray-200 shadow-sm"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={createTicket.isPending}
-                className="px-8 py-3 bg-gradient-to-r from-primary to-accent text-white rounded-xl font-semibold text-sm hover:shadow-lg hover:shadow-accent/20 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                <MdSend className="text-lg" />
-                {createTicket.isPending ? "Criando..." : "Criar Chamado"}
-              </button>
-            </div>
-          </form>
-      </div>
-
-      <RequesterModal
-        isOpen={isRequesterModalOpen}
-        onClose={() => setIsRequesterModalOpen(false)}
-        onSuccess={reloadRequesters}
-      />
-      <CategoryModal
-        isOpen={isCategoryModalOpen}
-        onClose={() => setIsCategoryModalOpen(false)}
-        onSuccess={reloadCategories}
-      />
-      <EquipmentModal
-        isOpen={isEquipmentModalOpen}
-        onClose={() => setIsEquipmentModalOpen(false)}
-        onSuccess={reloadEquipments}
-      />
+          </aside>
+        </form>
+      </PageBody>
     </div>
-  );
-};
+  )
+}
 
-export default NewCall;
+export default NewCall

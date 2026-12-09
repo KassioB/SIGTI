@@ -21,7 +21,7 @@ export function PriorityTable({ byPriority }: { byPriority: Snapshot['byPriority
             </td>
             <td className="py-2.5 text-right text-slate-500">{formatDuration(row.slaHours)}</td>
             <td className="py-2.5 text-right font-semibold tabular-nums text-slate-900">{row.open}</td>
-            <td className={`py-2.5 text-right font-semibold tabular-nums ${row.overdue > 0 ? 'text-rose-600' : 'text-slate-400'}`}>
+            <td className={`py-2.5 text-right font-semibold tabular-nums ${row.overdue > 0 ? 'text-critical-foreground' : 'text-slate-400'}`}>
               {row.overdue}
             </td>
           </tr>

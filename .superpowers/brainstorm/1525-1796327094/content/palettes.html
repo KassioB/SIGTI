@@ -1,0 +1,237 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+.pal-grid{display:grid;grid-template-columns:1fr;gap:1.75rem;max-width:1100px}
+.pal-grid .card-image{aspect-ratio:auto;display:block;padding:20px;background:#E4E4EC}
+.note{font-size:.85rem;color:var(--text-secondary);margin:-.75rem 0 1.25rem;max-width:860px}
+.reco{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#0B7285;color:#fff;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+
+.mk{display:flex;height:350px;border-radius:10px;overflow:hidden;font-family:Inter,system-ui,sans-serif;font-size:12px;box-shadow:0 10px 30px rgba(20,18,40,.16);text-align:left;line-height:1.35;background:var(--bg);color:#1B1D28}
+.mk *{box-sizing:border-box}
+.mk .sb{width:176px;flex-shrink:0;display:flex;flex-direction:column;padding:14px 10px;background:var(--ink);color:#fff}
+.mk .logo{display:flex;align-items:center;gap:8px;font-family:Manrope,sans-serif;font-weight:800;font-size:16px;padding:2px 8px 14px;letter-spacing:-.04em}
+.mk .logo svg{width:22px;height:22px;display:block}
+.mk .sec{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:12px 8px 6px;font-weight:600;color:rgba(255,255,255,.38)}
+.mk .nav{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;margin-bottom:2px;font-weight:500;position:relative;color:rgba(255,255,255,.62)}
+.mk .nav b{width:13px;height:13px;border-radius:4px;display:block;flex-shrink:0;border:1.5px solid currentColor;opacity:.75}
+.mk .nav.on{background:rgba(255,255,255,.09);color:#fff}
+.mk .nav.on::before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+.mk .nav.on b{border-color:var(--acc);background:var(--acc);opacity:1}
+.mk .nav .cnt{margin-left:auto;font-size:10px;font-weight:600;padding:1px 6px;border-radius:9px;background:rgba(255,255,255,.12)}
+.mk .user{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px;border-top:1px solid rgba(255,255,255,.08)}
+.mk .av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:var(--ink);background:var(--acc)}
+.mk .main{flex:1;display:flex;flex-direction:column;min-width:0}
+.mk .top{display:flex;align-items:center;gap:10px;padding:0 20px;height:50px;flex-shrink:0;background:#fff;border-bottom:1px solid #E7E9EE}
+.mk .title{font-family:Manrope,sans-serif;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.mk .search{margin-left:auto;width:180px;height:29px;border-radius:7px;display:flex;align-items:center;padding:0 10px;font-size:11px;background:var(--bg);color:#9097A6}
+.mk .btn{height:29px;padding:0 12px;border-radius:7px;display:flex;align-items:center;font-weight:600;font-size:11.5px;color:#fff;background:var(--pri);white-space:nowrap;box-shadow:0 4px 12px color-mix(in srgb,var(--pri) 30%,transparent)}
+.mk .body{padding:14px 20px;flex:1;overflow:hidden}
+.mk .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.mk .tile{background:#fff;border-radius:11px;padding:10px 12px;box-shadow:0 1px 2px rgba(20,18,40,.06),0 0 0 1px rgba(20,18,40,.04)}
+.mk .tile .l{font-size:10.5px;color:#6B7182;font-weight:500}
+.mk .tile .v{font-family:Manrope,sans-serif;font-weight:800;font-size:21px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:6px}
+.mk .delta{font-family:Inter,sans-serif;font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:5px}
+.mk .bars{display:flex;align-items:flex-end;gap:4px;height:26px;margin-top:3px}
+.mk .bars i{flex:1;border-radius:2px;background:color-mix(in srgb,var(--pri) 28%,white);display:block}
+.mk .bars i.on{background:var(--pri)}
+.mk .list{background:#fff;border-radius:11px;box-shadow:0 1px 2px rgba(20,18,40,.06),0 0 0 1px rgba(20,18,40,.04);overflow:hidden}
+.mk .lh{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #F0F1F4;font-family:Manrope,sans-serif;font-weight:700;font-size:12.5px}
+.mk .lh span{font-family:Inter,sans-serif;font-size:10.5px;color:var(--pri-text);font-weight:600}
+.mk .li{display:grid;grid-template-columns:3px 1fr 70px 122px 36px;gap:12px;align-items:center;padding:7px 14px 7px 0;border-bottom:1px solid #F3F4F7}
+.mk .li:last-child{border-bottom:0}
+.mk .bar{height:30px;border-radius:0 3px 3px 0}
+.mk .li .t{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .li .m{font-size:10.5px;color:#9097A6;margin-top:2px}
+.mk .pr{font-size:10.5px;font-weight:600;display:flex;align-items:center;gap:5px;color:#4A5060}
+.mk .pr i{width:7px;height:7px;border-radius:2px;display:block}
+.mk .sp{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:6px;text-align:center}
+.mk .sp.prog{background:var(--pri-soft);color:var(--pri-text)}
+.mk .sp.todo{background:#EEF0F4;color:#4A5060}
+.mk .sp.wait{background:#FFF3DC;color:#985A00}
+.mk .age{text-align:right;color:#9097A6;font-size:11px}
+
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sw span{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:8px;padding:5px 10px 5px 6px;font:500 11px Inter,sans-serif;color:#3A3F4E;box-shadow:0 0 0 1px rgba(20,18,40,.06)}
+.sw span i{width:18px;height:18px;border-radius:5px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw span code{font:500 10.5px ui-monospace,Consolas,monospace;color:#8A90A0}
+
+.p1{--ink:#15132B;--pri:#4F46C8;--pri-soft:#EEEDFC;--pri-text:#3F37B5;--acc:#22B8A7;--bg:#F5F5F9}
+.p2{--ink:#0D2B31;--pri:#0B7285;--pri-soft:#E2F3F5;--pri-text:#075866;--acc:#3DDBB4;--bg:#F2F5F6}
+.p3{--ink:#0F1A33;--pri:#2F5BDB;--pri-soft:#E8EEFD;--pri-text:#2347B5;--acc:#4CC9F0;--bg:#F4F6FA}
+
+.sem{background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:1.75rem;max-width:1100px}
+.sem h3{margin-bottom:.35rem}
+.sem p{font-size:.85rem;color:var(--text-secondary);margin-bottom:.8rem}
+.sem .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;font-size:.8rem}
+.sem .row .k{width:82px;color:var(--text-secondary);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:3px 9px;font:600 11.5px Inter,sans-serif}
+.tag i{width:8px;height:8px;border-radius:2px;display:block}
+</style>
+
+<h2>Paleta de cores: qual delas?</h2>
+<p class="subtitle">Tudo na linha B. Muda só a cor da marca: menu lateral, botão principal, destaques e o miolo do logo.</p>
+<p class="note">Se a escolha não for a atual, eu também recoloro os arquivos do logo em <code>brand/</code> e o favicon, mantendo o desenho. Clique na que preferir.</p>
+
+<div class="sem">
+  <h3>Cores de significado (iguais nas três)</h3>
+  <p>Hoje a prioridade <strong>Baixa</strong> e o status <strong>Aguardando cliente</strong> são verdes, e verde costuma dizer "está tudo certo". Na proposta, cada cor tem um sentido só: <strong>verde = resolvido</strong>, vermelho e laranja = urgente, cinza = sem pressa, âmbar = parado esperando alguém. "Em andamento" usa a cor da marca, como no Jira.</p>
+  <div class="row"><span class="k">Prioridade</span>
+    <span class="tag" style="background:#FDECEC;color:#B42318"><i style="background:#D92D20"></i>Crítica</span>
+    <span class="tag" style="background:#FEF0E7;color:#B54708"><i style="background:#EF6820"></i>Alta</span>
+    <span class="tag" style="background:#FEF7DC;color:#8F6400"><i style="background:#EAAA08"></i>Média</span>
+    <span class="tag" style="background:#F1F2F5;color:#555B6B"><i style="background:#98A0B0"></i>Baixa</span>
+  </div>
+  <div class="row"><span class="k">Status</span>
+    <span class="tag" style="background:#EEF0F4;color:#4A5060">Para fazer</span>
+    <span class="tag" style="background:#E2F3F5;color:#075866">Em andamento <span style="font-weight:500;opacity:.7">(cor da marca)</span></span>
+    <span class="tag" style="background:#FFF3DC;color:#985A00">Aguardando cliente</span>
+    <span class="tag" style="background:#E3F6EC;color:#11753F">Resolvido</span>
+  </div>
+</div>
+
+<div class="cards pal-grid">
+
+  <!-- ===================== P2 (recomendada) ===================== -->
+  <div class="card" data-choice="p2-petroleo" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mk p2">
+        <div class="sb">
+          <div class="logo"><svg viewBox="0 0 32 32"><g transform="translate(-16 -16)"><path fill="#fff" d="M32 16A16 16 0 0 1 48 32A16 16 0 0 1 32 48H19A3 3 0 0 1 16 45V32A16 16 0 0 1 32 16ZM43.75 16A4.25 4.25 0 0 1 48 20.25V43.75A4.25 4.25 0 0 1 39.5 43.75V20.25A4.25 4.25 0 0 1 43.75 16Z"/><circle cx="32" cy="32" r="7.5" fill="#3DDBB4"/></g></svg>atendo</div>
+          <div class="sec">Atendimento</div>
+          <div class="nav"><b></b>Painel</div>
+          <div class="nav on"><b></b>Chamados<span class="cnt">24</span></div>
+          <div class="nav"><b></b>Arquivados</div>
+          <div class="sec">Administração</div>
+          <div class="nav"><b></b>Usuários</div>
+          <div class="nav"><b></b>Cadastros</div>
+          <div class="user"><span class="av">KB</span><span style="font-weight:600">Kassio B.</span></div>
+        </div>
+        <div class="main">
+          <div class="top"><span class="title">Chamados</span><span class="search">Buscar chamado, protocolo…</span><span class="btn">+ Novo chamado</span></div>
+          <div class="body">
+            <div class="tiles">
+              <div class="tile"><div class="l">Em aberto</div><div class="v">24<span class="delta" style="background:#FDECEC;color:#B42318">+3</span></div></div>
+              <div class="tile"><div class="l">Fora do prazo</div><div class="v" style="color:#B42318">3</div></div>
+              <div class="tile"><div class="l">Resolvidos hoje</div><div class="v">12<span class="delta" style="background:#E3F6EC;color:#11753F">+4</span></div></div>
+              <div class="tile"><div class="l">Abertos, 7 dias</div><div class="bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:35%"></i><i class="on" style="height:90%"></i></div></div>
+            </div>
+            <div class="list">
+              <div class="lh">Fila de atendimento<span>Ver quadro →</span></div>
+              <div class="li"><span class="bar" style="background:#D92D20"></span><div><div class="t">Sistema LIS fora do ar na Coleta Centro</div><div class="m">#2481 · Ana Ribeiro · Sistemas</div></div><span class="pr"><i style="background:#D92D20"></i>Crítica</span><span class="sp prog">Em andamento</span><span class="age">12 min</span></div>
+              <div class="li"><span class="bar" style="background:#EF6820"></span><div><div class="t">Impressora de etiquetas não imprime</div><div class="m">#2479 · Marcos Lima · Impressoras</div></div><span class="pr"><i style="background:#EF6820"></i>Alta</span><span class="sp todo">Para fazer</span><span class="age">38 min</span></div>
+              <div class="li"><span class="bar" style="background:#98A0B0"></span><div><div class="t">Criar e-mail para nova recepcionista</div><div class="m">#2476 · Juliana Prado · Acessos</div></div><span class="pr"><i style="background:#98A0B0"></i>Baixa</span><span class="sp wait">Aguardando cliente</span><span class="age">2 h</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sw">
+        <span><i style="background:#0D2B31"></i>Menu<code>#0D2B31</code></span>
+        <span><i style="background:#0B7285"></i>Principal<code>#0B7285</code></span>
+        <span><i style="background:#3DDBB4"></i>Destaque / miolo<code>#3DDBB4</code></span>
+        <span><i style="background:#F2F5F6"></i>Fundo<code>#F2F5F6</code></span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>1 · Petróleo clínico<span class="reco">minha recomendação</span></h3>
+      <p><strong>Passa:</strong> saúde, calma, confiança. É a família de cor de laboratórios e hospitais, e também a do Zendesk.</p>
+      <p><strong>Por que eu escolheria:</strong> conversa com o lugar onde o Atendo vive (um laboratório) e foge do roxo-azulado que aparece em quase todo modelo pronto de painel. O miolo verde-menta do logo fica com o sentido certo: "tem alguém online".</p>
+      <p><strong>Cuidado:</strong> o verde de "resolvido" fica na mesma vizinhança da marca. Resolvo isso usando o verde só em etiquetas e números, nunca em botões.</p>
+    </div>
+  </div>
+
+  <!-- ===================== P1 (atual refinada) ===================== -->
+  <div class="card" data-choice="p1-indigo" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mk p1">
+        <div class="sb">
+          <div class="logo"><svg viewBox="0 0 32 32"><g transform="translate(-16 -16)"><path fill="#fff" d="M32 16A16 16 0 0 1 48 32A16 16 0 0 1 32 48H19A3 3 0 0 1 16 45V32A16 16 0 0 1 32 16ZM43.75 16A4.25 4.25 0 0 1 48 20.25V43.75A4.25 4.25 0 0 1 39.5 43.75V20.25A4.25 4.25 0 0 1 43.75 16Z"/><circle cx="32" cy="32" r="7.5" fill="#22B8A7"/></g></svg>atendo</div>
+          <div class="sec">Atendimento</div>
+          <div class="nav"><b></b>Painel</div>
+          <div class="nav on"><b></b>Chamados<span class="cnt">24</span></div>
+          <div class="nav"><b></b>Arquivados</div>
+          <div class="sec">Administração</div>
+          <div class="nav"><b></b>Usuários</div>
+          <div class="nav"><b></b>Cadastros</div>
+          <div class="user"><span class="av">KB</span><span style="font-weight:600">Kassio B.</span></div>
+        </div>
+        <div class="main">
+          <div class="top"><span class="title">Chamados</span><span class="search">Buscar chamado, protocolo…</span><span class="btn">+ Novo chamado</span></div>
+          <div class="body">
+            <div class="tiles">
+              <div class="tile"><div class="l">Em aberto</div><div class="v">24<span class="delta" style="background:#FDECEC;color:#B42318">+3</span></div></div>
+              <div class="tile"><div class="l">Fora do prazo</div><div class="v" style="color:#B42318">3</div></div>
+              <div class="tile"><div class="l">Resolvidos hoje</div><div class="v">12<span class="delta" style="background:#E3F6EC;color:#11753F">+4</span></div></div>
+              <div class="tile"><div class="l">Abertos, 7 dias</div><div class="bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:35%"></i><i class="on" style="height:90%"></i></div></div>
+            </div>
+            <div class="list">
+              <div class="lh">Fila de atendimento<span>Ver quadro →</span></div>
+              <div class="li"><span class="bar" style="background:#D92D20"></span><div><div class="t">Sistema LIS fora do ar na Coleta Centro</div><div class="m">#2481 · Ana Ribeiro · Sistemas</div></div><span class="pr"><i style="background:#D92D20"></i>Crítica</span><span class="sp prog">Em andamento</span><span class="age">12 min</span></div>
+              <div class="li"><span class="bar" style="background:#EF6820"></span><div><div class="t">Impressora de etiquetas não imprime</div><div class="m">#2479 · Marcos Lima · Impressoras</div></div><span class="pr"><i style="background:#EF6820"></i>Alta</span><span class="sp todo">Para fazer</span><span class="age">38 min</span></div>
+              <div class="li"><span class="bar" style="background:#98A0B0"></span><div><div class="t">Criar e-mail para nova recepcionista</div><div class="m">#2476 · Juliana Prado · Acessos</div></div><span class="pr"><i style="background:#98A0B0"></i>Baixa</span><span class="sp wait">Aguardando cliente</span><span class="age">2 h</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sw">
+        <span><i style="background:#15132B"></i>Menu<code>#15132B</code></span>
+        <span><i style="background:#4F46C8"></i>Principal<code>#4F46C8</code></span>
+        <span><i style="background:#22B8A7"></i>Destaque / miolo<code>#22B8A7</code></span>
+        <span><i style="background:#F5F5F9"></i>Fundo<code>#F5F5F9</code></span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>2 · Índigo atual, arrumado</h3>
+      <p><strong>Passa:</strong> tecnologia, produto digital moderno.</p>
+      <p>Mantém a marca como está e só corrige o sistema de cores de significado (o quadro acima). Não precisa mexer nos arquivos do logo.</p>
+      <p><strong>Cuidado:</strong> é a cor mais comum em modelos prontos de painel (Tailwind, shadcn). Fica bonito, mas parece com muita coisa.</p>
+    </div>
+  </div>
+
+  <!-- ===================== P3 (cobalto) ===================== -->
+  <div class="card" data-choice="p3-cobalto" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mk p3">
+        <div class="sb">
+          <div class="logo"><svg viewBox="0 0 32 32"><g transform="translate(-16 -16)"><path fill="#fff" d="M32 16A16 16 0 0 1 48 32A16 16 0 0 1 32 48H19A3 3 0 0 1 16 45V32A16 16 0 0 1 32 16ZM43.75 16A4.25 4.25 0 0 1 48 20.25V43.75A4.25 4.25 0 0 1 39.5 43.75V20.25A4.25 4.25 0 0 1 43.75 16Z"/><circle cx="32" cy="32" r="7.5" fill="#4CC9F0"/></g></svg>atendo</div>
+          <div class="sec">Atendimento</div>
+          <div class="nav"><b></b>Painel</div>
+          <div class="nav on"><b></b>Chamados<span class="cnt">24</span></div>
+          <div class="nav"><b></b>Arquivados</div>
+          <div class="sec">Administração</div>
+          <div class="nav"><b></b>Usuários</div>
+          <div class="nav"><b></b>Cadastros</div>
+          <div class="user"><span class="av">KB</span><span style="font-weight:600">Kassio B.</span></div>
+        </div>
+        <div class="main">
+          <div class="top"><span class="title">Chamados</span><span class="search">Buscar chamado, protocolo…</span><span class="btn">+ Novo chamado</span></div>
+          <div class="body">
+            <div class="tiles">
+              <div class="tile"><div class="l">Em aberto</div><div class="v">24<span class="delta" style="background:#FDECEC;color:#B42318">+3</span></div></div>
+              <div class="tile"><div class="l">Fora do prazo</div><div class="v" style="color:#B42318">3</div></div>
+              <div class="tile"><div class="l">Resolvidos hoje</div><div class="v">12<span class="delta" style="background:#E3F6EC;color:#11753F">+4</span></div></div>
+              <div class="tile"><div class="l">Abertos, 7 dias</div><div class="bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:35%"></i><i class="on" style="height:90%"></i></div></div>
+            </div>
+            <div class="list">
+              <div class="lh">Fila de atendimento<span>Ver quadro →</span></div>
+              <div class="li"><span class="bar" style="background:#D92D20"></span><div><div class="t">Sistema LIS fora do ar na Coleta Centro</div><div class="m">#2481 · Ana Ribeiro · Sistemas</div></div><span class="pr"><i style="background:#D92D20"></i>Crítica</span><span class="sp prog">Em andamento</span><span class="age">12 min</span></div>
+              <div class="li"><span class="bar" style="background:#EF6820"></span><div><div class="t">Impressora de etiquetas não imprime</div><div class="m">#2479 · Marcos Lima · Impressoras</div></div><span class="pr"><i style="background:#EF6820"></i>Alta</span><span class="sp todo">Para fazer</span><span class="age">38 min</span></div>
+              <div class="li"><span class="bar" style="background:#98A0B0"></span><div><div class="t">Criar e-mail para nova recepcionista</div><div class="m">#2476 · Juliana Prado · Acessos</div></div><span class="pr"><i style="background:#98A0B0"></i>Baixa</span><span class="sp wait">Aguardando cliente</span><span class="age">2 h</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sw">
+        <span><i style="background:#0F1A33"></i>Menu<code>#0F1A33</code></span>
+        <span><i style="background:#2F5BDB"></i>Principal<code>#2F5BDB</code></span>
+        <span><i style="background:#4CC9F0"></i>Destaque / miolo<code>#4CC9F0</code></span>
+        <span><i style="background:#F4F6FA"></i>Fundo<code>#F4F6FA</code></span>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>3 · Marinho e cobalto</h3>
+      <p><strong>Passa:</strong> sistema corporativo sério, padrão de mercado (Jira, Microsoft, Salesforce).</p>
+      <p>É a escolha mais segura: azul é a cor que mais gente associa a ferramenta de trabalho confiável.</p>
+      <p><strong>Cuidado:</strong> é também a menos marcante. O Atendo fica com cara de "mais um sistema azul".</p>
+    </div>
+  </div>
+
+</div>

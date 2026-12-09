@@ -13,7 +13,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 
     setToasts((prev) => {
       const updated = [...prev, { id, text, type }];
-      return updated.slice(-3); // 🔥 limite de 3 toasts
+      return updated.slice(-3); // no máximo 3 avisos na tela
     });
   };
 

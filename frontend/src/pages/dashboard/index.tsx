@@ -1,33 +1,25 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  HiOutlineSquares2X2,
-  HiOutlineQueueList,
-  HiOutlineChartBar,
-  HiOutlineInboxArrowDown,
-  HiOutlineUserGroup,
-} from 'react-icons/hi2';
+import { useQuery } from '@tanstack/react-query';
+import { PiChartLineUpBold, PiGaugeBold, PiListChecksBold, PiTrayArrowDownBold, PiUsersThreeBold } from 'react-icons/pi';
 
 import { dashboardService } from '../../services/dashboard';
-import { ticketsService } from '../../services/tickets';
 import { DateRangePicker } from '../../components/DateRangePicker';
-import TaskModal from '../../components/TaksModal';
+import { TicketSheet } from '../../components/tickets/TicketSheet';
 import { usePeriodParams } from './usePeriodParams';
 import type { DashboardContext } from './context';
 import { formatDayMonth } from './format';
 
 const TABS = [
-  { to: '/dashboard', label: 'Visão geral', icon: <HiOutlineSquares2X2 />, end: true },
-  { to: '/dashboard/fila', label: 'Fila atual', icon: <HiOutlineQueueList />, end: false },
-  { to: '/dashboard/desempenho', label: 'Desempenho', icon: <HiOutlineChartBar />, end: false },
-  { to: '/dashboard/demanda', label: 'Demanda', icon: <HiOutlineInboxArrowDown />, end: false },
-  { to: '/dashboard/equipe', label: 'Equipe', icon: <HiOutlineUserGroup />, end: false },
+  { to: '/dashboard', label: 'Visão geral', icon: <PiGaugeBold />, end: true },
+  { to: '/dashboard/fila', label: 'Fila atual', icon: <PiListChecksBold />, end: false },
+  { to: '/dashboard/desempenho', label: 'Desempenho', icon: <PiChartLineUpBold />, end: false },
+  { to: '/dashboard/demanda', label: 'Demanda', icon: <PiTrayArrowDownBold />, end: false },
+  { to: '/dashboard/equipe', label: 'Equipe', icon: <PiUsersThreeBold />, end: false },
 ];
 
 const Dashboard = () => {
   const { pathname } = useLocation();
-  const queryClient = useQueryClient();
   const { dateRange, selectedPreset, setPreset, setCustomDates, queryParams, periodSearch } = usePeriodParams();
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
 
@@ -38,19 +30,6 @@ const Dashboard = () => {
     placeholderData: (previous) => previous,
   });
 
-  // Mesma chave do quadro: reaproveita o cache e só busca quando algum chamado é aberto
-  const { data: tickets } = useQuery({
-    queryKey: ['tickets', false],
-    queryFn: () => ticketsService.getTickets(false),
-    enabled: openTicketId !== null,
-  });
-  const openTask = tickets?.find((t) => t.id === openTicketId) ?? null;
-
-  const closeTicket = () => {
-    setOpenTicketId(null);
-    // O chamado pode ter sido arquivado, excluído ou comentado no modal
-    queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
-  };
 
   // A fila mostra a situação de agora, então o período não se aplica a ela
   const onQueueTab = pathname.startsWith('/dashboard/fila');
@@ -59,12 +38,12 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-full">
-      <header className="border-b border-slate-200 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900">Painel</h1>
-              <p className="text-sm text-slate-500">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Painel</h1>
+              <p className="mt-1 text-sm text-slate-500">
                 {onQueueTab
                   ? 'Chamados em aberto neste momento, independentemente do período'
                   : period
@@ -75,7 +54,7 @@ const Dashboard = () => {
             <div className="flex flex-wrap items-center gap-3">
               {dataUpdatedAt > 0 && (
                 <span className="inline-flex items-center gap-2 text-xs text-slate-500">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                  <span className="size-2 rounded-full bg-success" aria-hidden="true" />
                   Atualizado às {new Date(dataUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               )}
@@ -110,16 +89,16 @@ const Dashboard = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {isError && !data && (
-          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          <div className="mb-6 rounded-2xl border border-critical/20 bg-critical-soft p-4 text-sm text-critical-foreground">
             Não foi possível carregar os indicadores. Verifique se o servidor está no ar.
           </div>
         )}
         <Outlet context={context} />
       </main>
 
-      <TaskModal isOpen={openTask !== null} task={openTask} onClose={closeTicket} />
+      <TicketSheet ticketId={openTicketId} onClose={() => setOpenTicketId(null)} />
     </div>
   );
 };

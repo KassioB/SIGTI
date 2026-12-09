@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
-  HiOutlineInboxStack,
-  HiOutlineExclamationTriangle,
-  HiOutlineClock,
-  HiOutlineChatBubbleLeftRight,
-  HiOutlineHandRaised,
-  HiOutlineMagnifyingGlass,
-  HiOutlineArrowDownTray,
-} from 'react-icons/hi2';
+  PiTrayBold,
+  PiWarningBold,
+  PiClockBold,
+  PiChatsBold,
+  PiHandBold,
+  PiMagnifyingGlassBold,
+  PiDownloadSimpleBold,
+} from 'react-icons/pi';
 
 import type { OpenState, Priority, QueueTicket, SlaState } from '../../../services/dashboard';
 import { useDashboard } from '../context';
@@ -36,9 +36,9 @@ const PRIORITIES: Priority[] = ['Crítica', 'Alta', 'Média', 'Baixa'];
 const PRIORITY_RANK: Record<Priority, number> = { 'Crítica': 0, 'Alta': 1, 'Média': 2, 'Baixa': 3 };
 
 const STAGES: { value: OpenState; label: string }[] = [
-  { value: 'backlog', label: 'Para Fazer' },
-  { value: 'in_progress', label: 'Em Andamento' },
-  { value: 'waiting', label: 'Aguardando Cliente' },
+  { value: 'backlog', label: 'Para fazer' },
+  { value: 'in_progress', label: 'Em andamento' },
+  { value: 'waiting', label: 'Aguardando cliente' },
 ];
 
 const SLA_LABELS: Record<SlaState, string> = {
@@ -52,7 +52,7 @@ const SLA_LABELS: Record<SlaState, string> = {
 const DEFAULT_DIR: Record<QueueSortKey, QueueSort['dir']> = { sla: 'asc', age: 'desc', priority: 'asc' };
 
 const selectClass =
-  'rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10';
+  'h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10';
 
 export default function Queue() {
   const { summary, openTicket } = useDashboard();
@@ -148,7 +148,7 @@ export default function Queue() {
         <StatTile
           label="Em aberto"
           value={snapshot.open}
-          icon={<HiOutlineInboxStack />}
+          icon={<PiTrayBold />}
           hint="Mostrar todos"
           onClick={() => setFilter('situacao', null)}
           active={!situation}
@@ -156,7 +156,7 @@ export default function Queue() {
         <StatTile
           label="Fora do prazo"
           value={snapshot.overdue}
-          icon={<HiOutlineExclamationTriangle />}
+          icon={<PiWarningBold />}
           alert={snapshot.overdue > 0}
           hint="Passaram do prazo"
           onClick={() => toggleSituation('atrasados')}
@@ -165,7 +165,7 @@ export default function Queue() {
         <StatTile
           label="Vencem em breve"
           value={snapshot.dueSoon}
-          icon={<HiOutlineClock />}
+          icon={<PiClockBold />}
           hint="Menos de 25% do prazo"
           onClick={() => toggleSituation('vencem')}
           active={situation === 'vencem'}
@@ -173,7 +173,7 @@ export default function Queue() {
         <StatTile
           label="Aguardando cliente"
           value={snapshot.waitingCustomer}
-          icon={<HiOutlineChatBubbleLeftRight />}
+          icon={<PiChatsBold />}
           hint="Prazo pausado"
           onClick={() => toggleSituation('aguardando')}
           active={situation === 'aguardando'}
@@ -181,7 +181,7 @@ export default function Queue() {
         <StatTile
           label="Sem atendimento"
           value={snapshot.unanswered}
-          icon={<HiOutlineHandRaised />}
+          icon={<PiHandBold />}
           hint="Ainda em Para Fazer"
           onClick={() => toggleSituation('sem-atendimento')}
           active={situation === 'sem-atendimento'}
@@ -209,7 +209,7 @@ export default function Queue() {
         <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center">
           <label className="relative flex-1">
             <span className="sr-only">Buscar</span>
-            <HiOutlineMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <PiMagnifyingGlassBold className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input
               type="search"
               value={search}
@@ -241,7 +241,7 @@ export default function Queue() {
               disabled={visible.length === 0}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <HiOutlineArrowDownTray aria-hidden="true" />
+              <PiDownloadSimpleBold aria-hidden="true" />
               Exportar CSV
             </button>
           </div>

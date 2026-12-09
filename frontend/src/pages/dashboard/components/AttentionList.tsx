@@ -2,6 +2,7 @@ import type { QueueTicket } from '../../../services/dashboard';
 import { PriorityBadge } from './PriorityBadge';
 import { SlaChip } from './SlaChip';
 import { EmptyState } from './Panel';
+import { historyStatusLabel } from '@/lib/ticket-meta';
 
 export function AttentionList({ tickets, onOpen }: { tickets: QueueTicket[]; onOpen: (id: string) => void }) {
   if (tickets.length === 0) return <EmptyState>Nenhum chamado em atendimento no momento.</EmptyState>;
@@ -19,7 +20,7 @@ export function AttentionList({ tickets, onOpen }: { tickets: QueueTicket[]; onO
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-800">{t.titulo}</p>
               <p className="truncate text-xs text-slate-500">
-                {t.protocolo} · {t.solicitante} · {t.status}
+                {t.protocolo} · {t.solicitante} · {historyStatusLabel(t.status)}
               </p>
             </div>
             <SlaChip ticket={t} />

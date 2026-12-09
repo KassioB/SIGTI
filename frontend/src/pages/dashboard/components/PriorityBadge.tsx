@@ -1,16 +1,13 @@
 import type { Priority } from '../../../services/dashboard';
+import { priorityMeta } from '@/lib/ticket-meta';
+import { cn } from '@/lib/utils';
 
-// Cores de status reservadas: sempre acompanhadas do rótulo, nunca sozinhas
-const STYLES: Record<Priority, string> = {
-  'Crítica': 'bg-rose-50 text-rose-700 ring-rose-200',
-  'Alta': 'bg-orange-50 text-orange-700 ring-orange-200',
-  'Média': 'bg-amber-50 text-amber-700 ring-amber-200',
-  'Baixa': 'bg-slate-100 text-slate-600 ring-slate-200',
-};
-
+// Mesmas cores da lista de chamados (lib/ticket-meta); sempre com o rótulo, nunca só a cor
 export function PriorityBadge({ priority }: { priority: Priority }) {
+  const meta = priorityMeta(priority);
   return (
-    <span className={`inline-flex w-16 flex-shrink-0 justify-center rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${STYLES[priority]}`}>
+    <span className={cn('inline-flex w-[72px] flex-shrink-0 items-center justify-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold', meta.badge)}>
+      <span className={cn('size-1.5 rounded-full', meta.dot)} aria-hidden="true" />
       {priority}
     </span>
   );

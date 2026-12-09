@@ -59,6 +59,8 @@ model Ticket {
 model Category {
   id        String   @id @default(uuid())
   descricao String
+  /// Inativo some das listas de escolha, mas continua ligado aos chamados antigos
+  ativo     Boolean  @default(true)
   tickets   Ticket[]
   createdAt DateTime @default(now())
 }
@@ -69,6 +71,7 @@ model Equipment {
   marcaModelo String
   unidade     String
   setor       String
+  ativo       Boolean  @default(true)
   tickets     Ticket[]
   createdAt   DateTime @default(now())
 }
@@ -79,6 +82,7 @@ model Requester {
   cargo     String
   unidade   String
   setor     String
+  ativo     Boolean  @default(true)
   createdAt DateTime @default(now())
   tickets   Ticket[]
 }

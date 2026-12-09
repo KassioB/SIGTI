@@ -38,7 +38,7 @@ export function SlaTable({ rows }: { rows: PeriodData['slaByPriority'] }) {
                   </div>
                 )}
               </td>
-              <td className={`py-3 text-right tabular-nums ${row.resolutionMedianHours !== null && row.resolutionMedianHours > row.targetHours ? 'font-semibold text-rose-600' : 'text-slate-600'}`}>
+              <td className={`py-3 text-right tabular-nums ${row.resolutionMedianHours !== null && row.resolutionMedianHours > row.targetHours ? 'font-semibold text-critical-foreground' : 'text-slate-600'}`}>
                 {formatDuration(row.resolutionMedianHours)}
               </td>
             </tr>

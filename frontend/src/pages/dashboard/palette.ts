@@ -10,11 +10,11 @@ export const CREATED_RESOLVED_LINES = [
 
 export const OPEN_LINE = [{ key: 'open', label: 'Em aberto', color: '#4f46c8' }] as const;
 
-/** Mesmas cores das colunas do quadro */
+/** Mesmas cores dos status dos chamados (tokens em src/index.css): fila neutra, andamento índigo, espera âmbar */
 export const STATE_COLORS: Record<OpenState, string> = {
-  backlog: '#eda100',
+  backlog: '#9d9db0',
   in_progress: '#4f46c8',
-  waiting: '#1baf7a',
+  waiting: '#eda100',
 };
 
 /** Rampa sequencial de um só tom: mais escuro = mais (ou mais antigo) */

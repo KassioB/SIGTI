@@ -1,26 +1,7 @@
-const number1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-
-/** Duração legível a partir de horas: "45 min", "6,5 h", "3,2 dias". */
-export function formatDuration(hours: number | null): string {
-  if (hours === null) return '—';
-  const abs = Math.abs(hours);
-  if (abs < 1) return `${Math.round(abs * 60)} min`;
-  if (abs < 48) return `${number1.format(abs)} h`;
-  return `${number1.format(abs / 24)} dias`;
-}
+// Duração e data/hora vêm de lib/format, as mesmas da lista de chamados
+export { formatDuration, formatDateTime } from '@/lib/format';
 
 export const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-
-/** ISO → "07/03/2024 14:30" no horário do navegador */
-export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 /** "2024-03-07" → "07/03" */
 export function formatDayMonth(isoDate: string): string {

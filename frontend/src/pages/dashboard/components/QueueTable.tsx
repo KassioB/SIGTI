@@ -1,8 +1,9 @@
-import { HiChevronUp, HiChevronDown } from 'react-icons/hi2';
+import { PiCaretUpBold, PiCaretDownBold } from 'react-icons/pi';
 import type { QueueTicket } from '../../../services/dashboard';
 import { formatDateTime, formatDuration } from '../format';
 import { PriorityBadge } from './PriorityBadge';
 import { SlaChip } from './SlaChip';
+import { historyStatusLabel } from '@/lib/ticket-meta';
 import { EmptyState } from './Panel';
 
 export type QueueSortKey = 'sla' | 'age' | 'priority';
@@ -20,7 +21,7 @@ interface QueueTableProps {
 
 function SortHeader({ label, sortKey, sort, onSort, className = '' }: { label: string; sortKey: QueueSortKey; className?: string } & Pick<QueueTableProps, 'sort' | 'onSort'>) {
   const active = sort.key === sortKey;
-  const Icon = active && sort.dir === 'desc' ? HiChevronDown : HiChevronUp;
+  const Icon = active && sort.dir === 'desc' ? PiCaretDownBold : PiCaretUpBold;
   return (
     <th scope="col" className={`pb-2 font-medium ${className}`} aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
       <button
@@ -78,7 +79,7 @@ export function QueueTable({ tickets, sort, onSort, onOpen }: QueueTableProps) {
                 </p>
               </td>
               <td className="max-w-[180px] truncate py-3 pr-3 text-slate-600">{t.categoria ?? '—'}</td>
-              <td className="whitespace-nowrap py-3 pr-3 text-slate-600">{t.status}</td>
+              <td className="whitespace-nowrap py-3 pr-3 text-slate-600">{historyStatusLabel(t.status)}</td>
               <td className="whitespace-nowrap py-3 pr-3 tabular-nums text-slate-600" title={`Aberto em ${formatDateTime(t.createdAt)}`}>
                 {formatDuration(t.ageHours)}
               </td>

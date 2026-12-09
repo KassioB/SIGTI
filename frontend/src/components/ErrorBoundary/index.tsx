@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { HiOutlineExclamationTriangle } from 'react-icons/hi2';
+import { PiWarningBold } from 'react-icons/pi';
 
 interface Props {
   children: ReactNode;
@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-[400px] flex items-center justify-center p-8">
           <div className="text-center max-w-md">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-100 flex items-center justify-center">
-              <HiOutlineExclamationTriangle className="w-8 h-8 text-rose-500" />
+              <PiWarningBold className="w-8 h-8 text-rose-500" />
             </div>
             <h2 className="text-lg font-semibold text-slate-800 mb-2">
               Algo deu errado
