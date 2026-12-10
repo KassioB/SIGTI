@@ -17,6 +17,13 @@ import { OPEN_STATUSES, STATUS_META, type OpenStatus } from "@/lib/ticket-meta"
 import { cn } from "@/lib/utils"
 import type { TaskT } from "@/types"
 
+/** Cor leve de cada coluna, nos tons do status, para separar as etapas de relance */
+const COLUMN_TONE: Record<OpenStatus, { column: string; count: string }> = {
+  backlog: { column: "border-slate-200 bg-slate-100", count: "bg-slate-200/80 text-slate-600" },
+  pending: { column: "border-primary/20 bg-primary/[0.08]", count: "bg-primary/10 text-primary-dark" },
+  todo: { column: "border-waiting/25 bg-waiting-soft/60", count: "bg-waiting-soft text-waiting-foreground" },
+}
+
 interface TicketBoardProps {
   tickets: TaskT[]
   loading: boolean
@@ -63,21 +70,23 @@ export function TicketBoard({ tickets, loading, onOpen, onMove }: TicketBoardPro
 function BoardColumn({ status, tickets, loading, onOpen }: { status: OpenStatus; tickets: TaskT[]; loading: boolean; onOpen: (id: string) => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: status })
   const meta = STATUS_META[status]
+  const tone = COLUMN_TONE[status]
 
   return (
     <section className="flex w-[82vw] max-w-[340px] shrink-0 snap-start flex-col md:w-auto md:max-w-none" aria-label={meta.label}>
       <header className="mb-2 flex items-center gap-2 px-1">
         <span className={cn("size-2 rounded-full", meta.dot)} aria-hidden="true" />
         <h2 className="text-sm font-semibold text-slate-800">{meta.label}</h2>
-        <span className="rounded-full bg-slate-200/70 px-1.5 py-px text-xs font-semibold tabular-nums text-slate-600">
+        <span className={cn("rounded-full px-1.5 py-px text-xs font-semibold tabular-nums", tone.count)}>
           {loading ? "–" : tickets.length}
         </span>
       </header>
       <div
         ref={setNodeRef}
         className={cn(
-          "flex min-h-[240px] flex-1 flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-100/60 p-2 transition-colors",
-          isOver && "border-primary/40 bg-primary/5",
+          "flex min-h-[240px] flex-1 flex-col gap-2 rounded-2xl border p-2 transition-shadow",
+          tone.column,
+          isOver && "ring-2 ring-primary/30",
         )}
       >
         {loading ? (
