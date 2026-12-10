@@ -27,3 +27,6 @@ skills-lock.json
 
 # Anexos enviados pelos usuários
 backend/archive/
+
+# Maquetes locais do brainstorming (Claude Code)
+.superpowers/
