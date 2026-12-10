@@ -1,0 +1,51 @@
+# Confere cada push na main (e cada pull request): lint, build e testes.
+# O Render só publica um commit depois que estas verificações passam (autoDeployTrigger: checksPass no render.yaml).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Vários pushes seguidos: só o mais recente segue até o fim
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (lint e build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  backend:
+    name: Backend (tipos e testes)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Só para o prisma generate usar o schema do PostgreSQL; os testes simulam o banco e não abrem conexão
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test

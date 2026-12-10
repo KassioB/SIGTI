@@ -7,6 +7,8 @@ services:
     runtime: node
     plan: free
     region: virginia # mesma região do banco no Neon (AWS us-east-1)
+    # Publica sozinho a cada push na main, mas só depois que o CI do GitHub (.github/workflows/ci.yml) passa
+    autoDeployTrigger: checksPass
     buildCommand: >-
       cd frontend && npm ci --include=dev && npm run build &&
       cd ../backend && npm ci && npm run build && npm run db:deploy
