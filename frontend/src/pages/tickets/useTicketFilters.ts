@@ -6,8 +6,8 @@ import type { TaskT } from "@/types"
 export const NO_CATEGORY = "nenhuma"
 
 export const SORTS = [
+  { value: "prioridade", label: "Prioridade e atraso" },
   { value: "prazo", label: "Prazo mais próximo" },
-  { value: "prioridade", label: "Maior prioridade" },
   { value: "recentes", label: "Mais recentes" },
   { value: "antigos", label: "Mais antigos" },
 ] as const
@@ -92,8 +92,12 @@ export function sortTickets(tickets: TaskT[], sort: SortKey) {
     case "prazo":
       return sorted.sort((a, b) => slaUrgency(a) - slaUrgency(b) || time(a.createdAt) - time(b.createdAt))
     case "prioridade":
+      // Nível primeiro (Crítica no topo); dentro do nível, o mais atrasado e depois o que vence antes
       return sorted.sort(
-        (a, b) => priorityMeta(b.prioridade).rank - priorityMeta(a.prioridade).rank || slaUrgency(a) - slaUrgency(b),
+        (a, b) =>
+          priorityMeta(b.prioridade).rank - priorityMeta(a.prioridade).rank ||
+          slaUrgency(a) - slaUrgency(b) ||
+          time(a.createdAt) - time(b.createdAt),
       )
     case "antigos":
       return sorted.sort((a, b) => time(a.createdAt) - time(b.createdAt))

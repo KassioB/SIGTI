@@ -38,6 +38,13 @@ const VIEW_KEY = "@atendo:chamados:visao"
 
 type View = "lista" | "quadro"
 
+const SORT_DESCRIPTIONS: Record<SortKey, string> = {
+  prioridade: "por prioridade e, dentro dela, os mais atrasados primeiro",
+  prazo: "pelo prazo mais próximo",
+  recentes: "dos mais recentes aos mais antigos",
+  antigos: "dos mais antigos aos mais recentes",
+}
+
 export default function TicketsPage() {
   const { ticketId } = useParams()
   const navigate = useNavigate()
@@ -49,9 +56,10 @@ export default function TicketsPage() {
 
   const isAdmin = hasPermission("ADMIN")
   const archived = isAdmin && params.get("aba") === "arquivados"
-  const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === "quadro" ? "quadro" : "lista"))
+  // O quadro é a visão padrão; a lista fica para quem escolheu antes
+  const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === "lista" ? "lista" : "quadro"))
   const showBoard = view === "quadro" && !archived
-  const sort = (params.get("ordem") as SortKey | null) ?? (archived ? "recentes" : "prazo")
+  const sort = (params.get("ordem") as SortKey | null) ?? (archived ? "recentes" : "prioridade")
 
   const { data: tickets = [], isLoading, isError, refetch } = useTickets(archived)
   const { data: openTickets } = useTickets(false)
@@ -62,9 +70,9 @@ export default function TicketsPage() {
   const requesterName = requesters.find((r) => r.id === filters.solicitante)?.nome
   const equipmentName = equipments.find((e) => e.id === filters.equipamento)?.nome
 
-  // No quadro, as colunas já separam por status e os cards seguem o prazo
+  // No quadro, as colunas já separam por status e os cards seguem a prioridade e o atraso
   const visible = useMemo(
-    () => sortTickets(applyFilters(tickets, filters, { ignoreStatus: showBoard || archived }), showBoard ? "prazo" : sort),
+    () => sortTickets(applyFilters(tickets, filters, { ignoreStatus: showBoard || archived }), showBoard ? "prioridade" : sort),
     [tickets, filters, sort, showBoard, archived],
   )
   // Contagens das opções: o que sobraria com os outros filtros aplicados
@@ -113,7 +121,7 @@ export default function TicketsPage() {
     ? "Carregando chamados..."
     : archived
       ? `${tickets.length} ${tickets.length === 1 ? "chamado finalizado" : "chamados finalizados"}`
-      : `${tickets.length} ${tickets.length === 1 ? "chamado aberto" : "chamados abertos"}, ordenados pelo prazo`
+      : `${tickets.length} ${tickets.length === 1 ? "chamado aberto" : "chamados abertos"}, ${SORT_DESCRIPTIONS[showBoard ? "prioridade" : sort]}`
 
   return (
     <div className="min-h-full">
